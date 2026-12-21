@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07130e">
+<title>CraftVR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07130e;color:#f2fff6;font-family:Arial,sans-serif}
+header{padding:22px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3a2b}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px}.logo span{color:#55ef91}
+main{padding:22px;max-width:900px;margin:auto}
+.hero{padding:28px 22px;border-radius:22px;background:linear-gradient(135deg,#164b31,#0d241a);border:1px solid #2b6845}
+.eyebrow{color:#75f5a5;font-size:12px;letter-spacing:2px;font-weight:bold}
+.hero h1{font-size:34px;margin:12px 0}.hero p{color:#c1d9ca;line-height:1.5}
+button{border:0;border-radius:12px;padding:14px 20px;font-weight:bold;font-size:15px;background:#62f49a;color:#062011}
+h2{font-size:18px;margin:28px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:#102219;border:1px solid #244632;border-radius:16px;padding:18px;min-height:110px}
+.tile b{display:block;margin:8px 0}.tile small{color:#a9c3b2}
+.status{margin-top:18px;color:#9cb9a7;font-size:13px;min-height:20px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero h1{font-size:29px}}
+</style>
+</head>
+<body>
+<header><div class="logo">CRAFT<span>VR</span></div><small>QUEST EDITION • PREVIEW</small></header>
+<main>
+<section class="hero">
+<div class="eyebrow">YOUR BLOCK WORLD STARTS HERE</div>
+<h1>Welcome to CraftVR</h1>
+<p>A launcher concept for organizing Minecraft editions, mods, and modpacks on your Quest.</p>
+<button onclick="notice('Launcher setup is not connected yet')">PLAY</button>
+<div class="status" id="status">Prototype 0.1 • Interface preview</div>
+</section>
+<h2>Game editions</h2>
+<div class="grid">
+<div class="tile">☕<b>Java Edition</b><small>Runtime integration planned</small></div>
+<div class="tile">🧱<b>Bedrock Edition</b><small>Add-on library planned</small></div>
+</div>
+<h2>Your library</h2>
+<div class="grid">
+<div class="tile">◇<b>Mod Marketplace</b><small>Browse compatible mods</small></div>
+<div class="tile">▦<b>Modpacks</b><small>Organize your collections</small></div>
+<div class="tile">⚙<b>Settings</b><small>Launcher preferences</small></div>
+<div class="tile">🥽<b>Quest 3S</b><small>Device compatibility</small></div>
+</div>
+</main>
+<script>
+function notice(message){
+ document.getElementById('status').textContent=message;
+}
+</script>
+</body>
+</html>
