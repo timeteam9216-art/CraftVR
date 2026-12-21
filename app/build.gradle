@@ -1,0 +1,14 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.craftvr.launcher'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.craftvr.launcher'
+        minSdk 26
+        targetSdk 32
+        versionCode 1
+        versionName '0.1'
+    }
+}
