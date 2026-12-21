@@ -8,48 +8,66 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07130e;color:#f2fff6;font-family:Arial,sans-serif}
-header{padding:22px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d3a2b}
-.logo{font-size:24px;font-weight:900;letter-spacing:2px}.logo span{color:#55ef91}
-main{padding:22px;max-width:900px;margin:auto}
-.hero{padding:28px 22px;border-radius:22px;background:linear-gradient(135deg,#164b31,#0d241a);border:1px solid #2b6845}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #244632}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}.logo span{color:#62f49a}
+header small{color:#9cb9a7;font-size:10px}
+main{padding:20px;max-width:920px;margin:auto}
+.hero{padding:26px 22px;border-radius:22px;background:linear-gradient(135deg,#164b31,#0d241a);border:1px solid #2b6845}
 .eyebrow{color:#75f5a5;font-size:12px;letter-spacing:2px;font-weight:bold}
-.hero h1{font-size:34px;margin:12px 0}.hero p{color:#c1d9ca;line-height:1.5}
-button{border:0;border-radius:12px;padding:14px 20px;font-weight:bold;font-size:15px;background:#62f49a;color:#062011}
-h2{font-size:18px;margin:28px 0 14px}
+h1{font-size:34px;margin:12px 0}p{color:#c1d9ca;line-height:1.5}
+button{border:0;border-radius:12px;padding:13px 18px;font-weight:bold;font-size:14px;background:#62f49a;color:#062011;cursor:pointer}
+button.secondary{background:#193b29;color:#dfffea;border:1px solid #37664a}
+h2{font-size:19px;margin:26px 0 13px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{background:#102219;border:1px solid #244632;border-radius:16px;padding:18px;min-height:110px}
-.tile b{display:block;margin:8px 0}.tile small{color:#a9c3b2}
-.status{margin-top:18px;color:#9cb9a7;font-size:13px;min-height:20px}
+.tile{background:#102219;border:1px solid #244632;border-radius:16px;padding:17px;min-height:110px}
+.tile b{display:block;margin:8px 0}.tile small{color:#a9c3b2;line-height:1.5}
+.tile button{margin-top:13px;padding:10px 12px;font-size:12px}
+.status{margin-top:17px;color:#b4d8c0;font-size:13px;min-height:20px}
+.panel{display:none;margin-top:20px;background:#0d1e14;border:1px solid #2b5038;border-radius:17px;padding:18px}
+.panel.active{display:block}
+.panel h2{margin:0 0 10px}
+.item{padding:13px 0;border-bottom:1px solid #203b2a}
+.item:last-child{border:0}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;background:#07130e;color:#fff;margin:8px 0 12px;font-size:15px}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#193b29;color:#a8f7c1;font-size:11px;margin-top:5px}
+.back{margin-top:12px}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.hero h1{font-size:29px}}
 </style>
 </head>
 <body>
-<header><div class="logo">CRAFT<span>VR</span></div><small>QUEST EDITION • PREVIEW</small></header>
+<header><div class="logo">CRAFT<span>VR</span></div><small>QUEST EDITION • V0.2</small></header>
 <main>
 <section class="hero">
 <div class="eyebrow">YOUR BLOCK WORLD STARTS HERE</div>
 <h1>Welcome to CraftVR</h1>
-<p>A launcher concept for organizing Minecraft editions, mods, and modpacks on your Quest.</p>
-<button onclick="notice('Launcher setup is not connected yet')">PLAY</button>
-<div class="status" id="status">Prototype 0.1 • Interface preview</div>
+<p>Your home for Minecraft editions, add-ons, and modpack ideas on Quest.</p>
+<button onclick="notice('Minecraft is not connected yet. This button is a launcher preview.')">PLAY</button>
+<div class="status" id="status">CraftVR 0.2 • Interface preview</div>
 </section>
 <h2>Game editions</h2>
 <div class="grid">
-<div class="tile">☕<b>Java Edition</b><small>Runtime integration planned</small></div>
-<div class="tile">🧱<b>Bedrock Edition</b><small>Add-on library planned</small></div>
+<div class="tile">☕<b>Java Edition</b><small>Java runtime and VR support are not connected yet.</small><br><button class="secondary" onclick="showPanel('java')">VIEW DETAILS</button></div>
+<div class="tile">🧱<b>Bedrock Edition</b><small>Bedrock launching is not connected yet.</small><br><button class="secondary" onclick="showPanel('bedrock')">VIEW DETAILS</button></div>
 </div>
-<h2>Your library</h2>
+<h2>Your tools</h2>
 <div class="grid">
-<div class="tile">◇<b>Mod Marketplace</b><small>Browse compatible mods</small></div>
-<div class="tile">▦<b>Modpacks</b><small>Organize your collections</small></div>
-<div class="tile">⚙<b>Settings</b><small>Launcher preferences</small></div>
-<div class="tile">🥽<b>Quest 3S</b><small>Device compatibility</small></div>
+<div class="tile">◇<b>Mod Marketplace</b><small>Explore sample mod categories.</small><br><button class="secondary" onclick="showPanel('market')">OPEN MARKETPLACE</button></div>
+<div class="tile">▦<b>Modpacks</b><small>Create a local modpack list.</small><br><button class="secondary" onclick="showPanel('packs')">OPEN MODPACKS</button></div>
+<div class="tile">⚙<b>Settings</b><small>View launcher information.</small><br><button class="secondary" onclick="showPanel('settings')">OPEN SETTINGS</button></div>
+<div class="tile">🥽<b>Quest 3S</b><small>Quest-focused launcher preview.</small><br><button class="secondary" onclick="showPanel('quest')">DEVICE INFO</button></div>
 </div>
+<section id="java" class="panel"><h2>Java Edition</h2><p>CraftVR does not include a Java runtime or Minecraft files yet. This page is a setup placeholder.</p><span class="pill">Not connected</span><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="bedrock" class="panel"><h2>Bedrock Edition</h2><p>Bedrock launching is not implemented in this preview. Use your supported official Minecraft installation for now.</p><span class="pill">Not connected</span><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="market" class="panel"><h2>Mod Marketplace</h2><p>Sample categories only. No downloads are available in this build.</p><div class="item">🌿 <b>World and environment</b><small>Biomes, plants, and world-generation ideas.</small></div><div class="item">⚔️ <b>Items and gameplay</b><small>Tools, equipment, and gameplay additions.</small></div><div class="item">🐉 <b>Mobs and creatures</b><small>New creatures and behavior ideas.</small></div><span class="pill">Browsing preview</span><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="packs" class="panel"><h2>My Modpacks</h2><p>Create a name to add a pack to this on-screen list. It does not download or install mods.</p><input id="packName" placeholder="Enter a modpack name" maxlength="40"><button onclick="addPack()">CREATE MODPACK</button><div id="packList"></div><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="settings" class="panel"><h2>Settings</h2><div class="item"><b>App version</b><small>CraftVR 0.2 preview</small></div><div class="item"><b>Device</b><small>Meta Quest 3S / Android WebView</small></div><div class="item"><b>Game runtime</b><small>Not installed or connected by CraftVR</small></div><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="quest" class="panel"><h2>Quest 3S</h2><p>This build runs as a standard 2D Android app window. Immersive VR controls and rendering have not been added yet.</p><span class="pill">2D preview</span><br><button class="secondary back" onclick="home()">BACK</button></section>
 </main>
 <script>
-function notice(message){
- document.getElementById('status').textContent=message;
-}
+function notice(message){document.getElementById('status').textContent=message;}
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('status').textContent='Opened '+id+' section';}
+function home(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('status').textContent='CraftVR 0.2 • Interface preview';}
+function addPack(){const input=document.getElementById('packName');const name=input.value.trim();if(!name){notice('Enter a name first.');return;}const item=document.createElement('div');item.className='item';const title=document.createElement('b');title.textContent='▦ '+name;const detail=document.createElement('small');detail.textContent='Local preview entry • no mods installed';item.appendChild(title);item.appendChild(document.createElement('br'));item.appendChild(detail);document.getElementById('packList').appendChild(item);input.value='';notice('Modpack added to this preview list.');}
 </script>
 </body>
 </html>
