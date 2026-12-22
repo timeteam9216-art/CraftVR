@@ -87,11 +87,16 @@ public class CraftVRWorkshopBuilder : MonoBehaviour
         Renderer renderer = cube.GetComponent<Renderer>();
         if (renderer != null)
         {
-            Material material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            if (material.shader == null)
-                material.shader = Shader.Find("Standard");
-            material.color = color;
-            renderer.material = material;
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                shader = Shader.Find("Standard");
+
+            if (shader != null)
+            {
+                Material material = new Material(shader);
+                material.color = color;
+                renderer.material = material;
+            }
         }
 
         return cube;
