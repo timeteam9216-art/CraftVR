@@ -40,18 +40,18 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 </style>
 </head>
 <body>
-<header><div class="logo">CRAFT<span>VR</span></div><small>QUEST EDITION • V0.2</small></header>
+<header><div class="logo">CRAFT<span>VR</span></div><small>QUEST EDITION • V0.3</small></header>
 <main>
 <section class="hero">
 <div class="eyebrow">YOUR BLOCK WORLD STARTS HERE</div>
 <h1>Welcome to CraftVR</h1>
 <p>Your home for Minecraft editions, add-ons, and modpack ideas on Quest.</p>
-<button onclick="notice('Minecraft is not connected yet. This button is a launcher preview.')">PLAY</button>
+<button onclick="openQuestCraft()">PLAY</button>
 <div class="status" id="status">CraftVR 0.2 • Interface preview</div>
 </section>
 <h2>Game editions</h2>
 <div class="grid">
-<div class="tile">☕<b>Java Edition</b><small>Java runtime and VR support are not connected yet.</small><br><button class="secondary" onclick="showPanel('java')">VIEW DETAILS</button></div>
+<div class="tile">☕<b>Java Edition</b><small>Launch Minecraft Java VR through QuestCraft.</small><br><button class="secondary" onclick="openQuestCraft()">LAUNCH JAVA VR</button></div>
 <div class="tile">🧱<b>Bedrock Edition</b><small>Bedrock launching is not connected yet.</small><br><button class="secondary" onclick="showPanel('bedrock')">VIEW DETAILS</button></div>
 </div>
 <h2>Your tools</h2>
@@ -70,6 +70,8 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 </main>
 <script>
 function notice(message){document.getElementById('status').textContent=message;}
+function openQuestCraft(){if(window.CraftVR&&CraftVR.openQuestCraft){CraftVR.openQuestCraft();}else{notice('Open this feature from the installed CraftVR Android app on your Quest.');}}
+function questCraftMissing(){notice('QuestCraft was not found. Make sure QuestCraft is installed on this headset.');}
 function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('status').textContent='Opened '+id+' section';}
 function home(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('status').textContent='CraftVR 0.2 • Interface preview';}
 function getPacks(){let p=[];try{p=JSON.parse(localStorage.getItem('craftvr_modpacks')||'[]');}catch(e){}return p.map(x=>typeof x==='string'?{name:x,favorite:false,notes:''}:x).filter(x=>x&&x.name);}
