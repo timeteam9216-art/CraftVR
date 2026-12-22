@@ -47,11 +47,11 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 <h1>Welcome to CraftVR</h1>
 <p>Your home for Minecraft editions, add-ons, and modpack ideas on Quest.</p>
 <button onclick="openQuestCraft()">PLAY</button>
-<div class="status" id="status">CraftVR 0.2 • Interface preview</div>
+<div class="status" id="status">CraftVR 0.3 • Version support preview</div>
 </section>
 <h2>Game editions</h2>
 <div class="grid">
-<div class="tile">☕<b>Java Edition</b><small>Launch Minecraft Java VR through QuestCraft.</small><br><button class="secondary" onclick="openQuestCraft()">LAUNCH JAVA VR</button></div>
+<div class="tile">☕<b>Java Edition</b><small>Launch Minecraft Java VR through QuestCraft and check version support.</small><br><button class="secondary" onclick="showPanel('versions')">VERSIONS</button> <button class="secondary" onclick="openQuestCraft()">LAUNCH JAVA VR</button></div>
 <div class="tile">🧱<b>Bedrock Edition</b><small>Bedrock launching is not connected yet.</small><br><button class="secondary" onclick="showPanel('bedrock')">VIEW DETAILS</button></div>
 </div>
 <h2>Your tools</h2>
@@ -61,7 +61,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 <div class="tile">⚙<b>Settings</b><small>View launcher information.</small><br><button class="secondary" onclick="showPanel('settings')">OPEN SETTINGS</button></div>
 <div class="tile">🥽<b>Quest 3S</b><small>Quest-focused launcher preview.</small><br><button class="secondary" onclick="showPanel('quest')">DEVICE INFO</button></div>
 </div>
-<section id="java" class="panel"><h2>Java Edition</h2><p>CraftVR does not include a Java runtime or Minecraft files yet. This page is a setup placeholder.</p><span class="pill">Not connected</span><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="versions" class="panel"><h2>Java version support</h2><div class="item"><b>Minecraft Java 26.4</b><small>Target version • released December 8, 2026. QuestCraft public support has not been confirmed, so CraftVR will not mark it playable yet.</small><br><span class="pill">Waiting for QuestCraft support</span></div><div class="item"><b>QuestCraft compatible versions</b><small>Open QuestCraft on your headset to see the versions actually available in your installed launcher. CraftVR cannot change its version list yet.</small></div><button onclick="openQuestCraft()">OPEN QUESTCRAFT</button><br><button class="secondary back" onclick="home()">BACK</button></section>
 <section id="bedrock" class="panel"><h2>Bedrock Edition</h2><p>Bedrock launching is not implemented in this preview. Use your supported official Minecraft installation for now.</p><span class="pill">Not connected</span><br><button class="secondary back" onclick="home()">BACK</button></section>
 <section id="market" class="panel"><h2>Mod Marketplace</h2><p>Sample categories only. No downloads are available in this build.</p><div class="item">🌿 <b>World and environment</b><small>Biomes, plants, and world-generation ideas.</small></div><div class="item">⚔️ <b>Items and gameplay</b><small>Tools, equipment, and gameplay additions.</small></div><div class="item">🐉 <b>Mobs and creatures</b><small>New creatures and behavior ideas.</small></div><span class="pill">Browsing preview</span><br><button class="secondary back" onclick="home()">BACK</button></section>
 <section id="packs" class="panel"><h2>My Modpacks</h2><p>Manage your saved modpack ideas. These are local lists only; CraftVR does not download or install mods yet.</p><input id="packName" placeholder="Enter a modpack name" maxlength="40"><button onclick="addPack()">CREATE MODPACK</button><h3>Pack tools</h3><input id="packSearch" placeholder="Search your modpacks" oninput="renderPacks()"><div class="pack-actions"><button class="small-button" onclick="sortPacks()">SORT A–Z</button><button class="small-button" onclick="exportPacks()">EXPORT BACKUP</button><button class="small-button" onclick="document.getElementById('importFile').click()">IMPORT BACKUP</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importPacks(event)"></div><div id="packList"></div><br><button class="secondary back" onclick="home()">BACK</button></section>
@@ -86,7 +86,6 @@ function duplicatePack(i){const p=getPacks();p.push({...p[i],name:p[i].name+' co
 function sortPacks(){const p=getPacks().sort((a,b)=>a.name.localeCompare(b.name));savePacks(p);renderPacks();notice('Modpacks sorted A–Z.');}
 function exportPacks(){const blob=new Blob([JSON.stringify(getPacks(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='craftvr-modpacks-backup.json';a.click();URL.revokeObjectURL(url);notice('Backup export started.');}
 function importPacks(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const incoming=JSON.parse(reader.result);if(!Array.isArray(incoming))throw Error();const clean=incoming.map(x=>typeof x==='string'?{name:x,favorite:false,notes:''}:x).filter(x=>x&&typeof x.name==='string').map(x=>({name:x.name.slice(0,40),favorite:!!x.favorite,notes:typeof x.notes==='string'?x.notes:''}));savePacks(getPacks().concat(clean));renderPacks();notice('Backup imported.');}catch(err){notice('That backup file could not be read.');}};reader.readAsText(file);e.target.value='';}
-notice('Modpack saved on this device.');}
 renderPacks();
 </script>
 </body>
