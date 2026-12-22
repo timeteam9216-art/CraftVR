@@ -3,6 +3,7 @@ package com.craftvr.launcher;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.net.Uri;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -25,6 +26,14 @@ public class MainActivity extends Activity {
     }
 
     private class CraftBridge {
+        @JavascriptInterface
+        public void openWorld() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://timeteam9216-art.github.io/CraftVR/"));
+                startActivity(intent);
+            });
+        }
+
         @JavascriptInterface
         public void openQuestCraft() {
             runOnUiThread(() -> {
