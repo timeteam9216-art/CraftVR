@@ -20,6 +20,26 @@ A small 3D workshop in which the player can aim a controller ray at a surface, p
 8. Bind the place action to the controller trigger and the remove action to a suitable controller button. Enable the actions.
 9. Build and test on the Quest 3S.
 
+## World entry, palette, and saving
+
+The next starter scripts are now included:
+
+- `CraftVRWorldEntry`: loads a scene named `CraftVRWorld` when its `EnterWorld()` method is called.
+- `CraftVRWorldExit`: returns to a scene named `CraftVRHome` when `ReturnHome()` is called.
+- `CraftVRBlockPalette`: connects five UI selections to the block builder. Assign the five prefabs and the block builder in the Inspector.
+- `CraftVRWorldSaveData`: data classes for saved block records.
+- `CraftVRWorldSaveSystem`: saves and reloads CraftVR-placed blocks locally. Register each block prefab with a unique key in its Prefab Entry list, then connect SaveWorld and LoadWorld to UI buttons.
+
+### Scene wiring still required
+
+1. Create scenes named exactly `CraftVRHome` and `CraftVRWorld`, and add both to Build Settings / Build Profiles.
+2. In the home scene, add `CraftVRWorldEntry` to a GameObject and connect the Play button's OnClick event to `EnterWorld()`.
+3. In the world scene, add the workshop builder and a configured XR Origin. Add a CharacterController and `CraftVRPlayerMovement` to the XR Origin, and assign the headset camera and movement/turn Input Actions.
+4. Add `CraftVRBlockBuilder` to a scene object, assign the controller ray, place/remove Input Actions and a block prefab. Connect the palette buttons to the five Select methods.
+5. Add `CraftVRWorldSaveSystem`, register the prefabs with unique keys, and connect Save and Load buttons.
+
+These scripts are source-code building blocks only. The Unity scenes, XR packages, input bindings, prefab assignments, Android/Quest settings, and a tested Quest APK have not been created by these GitHub commits. The current installed CraftVR APK will not change until a new Android/Unity build is produced and installed.
+
 ## Player movement prototype
 
 `CraftVRPlayerMovement` adds basic headset-facing joystick movement, gravity, and snap turning (45 degrees by default) or optional smooth turning. Add a `CharacterController` to the XR Origin, attach this script to the same XR Origin, assign the headset camera, and assign Input System actions: a `Vector2` move action and a `float` turn action. Bind these to the Quest controller thumbstick using the Input System / XR Interaction Toolkit Starter Assets. Tune the CharacterController height, radius, and center to fit the player. This is starter code and has not yet been tested in a configured Unity Quest project.
