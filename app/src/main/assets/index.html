@@ -46,12 +46,12 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 <div class="eyebrow">YOUR BLOCK WORLD STARTS HERE</div>
 <h1>Welcome to CraftVR</h1>
 <p>Your home for Minecraft editions, add-ons, and modpack ideas on Quest.</p>
-<button onclick="openQuestCraft()">PLAY</button>
+<button onclick="openQuestCraft()">OPEN CRAFTVR</button>
 <div class="status" id="status">CraftVR 0.3 • Version support preview</div>
 </section>
 <h2>Game editions</h2>
 <div class="grid">
-<div class="tile">☕<b>Java Edition</b><small>Launch Minecraft Java VR through QuestCraft and check version support.</small><br><button class="secondary" onclick="showPanel('versions')">VERSIONS</button> <button class="secondary" onclick="openQuestCraft()">LAUNCH JAVA VR</button></div>
+<div class="tile">☕<b>Java Edition</b><small>Java VR integration is planned. This preview does not launch QuestCraft.</small><br><button class="secondary" onclick="showPanel('versions')">VERSIONS</button> <button class="secondary" onclick="openQuestCraft()">JAVA VR STATUS</button></div>
 <div class="tile">🧱<b>Bedrock Edition</b><small>Bedrock launching is not connected yet.</small><br><button class="secondary" onclick="showPanel('bedrock')">VIEW DETAILS</button></div>
 </div>
 <h2>Your tools</h2>
@@ -61,7 +61,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 <div class="tile">⚙<b>Settings</b><small>View launcher information.</small><br><button class="secondary" onclick="showPanel('settings')">OPEN SETTINGS</button></div>
 <div class="tile">🥽<b>Quest 3S</b><small>Quest-focused launcher preview.</small><br><button class="secondary" onclick="showPanel('quest')">DEVICE INFO</button></div>
 </div>
-<section id="versions" class="panel"><h2>Java version support</h2><div class="item"><b>Minecraft Java 26.4</b><small>Target version • released December 8, 2026. QuestCraft public support has not been confirmed, so CraftVR will not mark it playable yet.</small><br><span class="pill">Waiting for QuestCraft support</span></div><div class="item"><b>QuestCraft compatible versions</b><small>Open QuestCraft on your headset to see the versions actually available in your installed launcher. CraftVR cannot change its version list yet.</small></div><button onclick="openQuestCraft()">OPEN QUESTCRAFT</button><br><button class="secondary back" onclick="home()">BACK</button></section>
+<section id="versions" class="panel"><h2>Java version support</h2><div class="item"><b>Minecraft Java 26.4</b><small>Target version • released December 8, 2026. QuestCraft public support has not been confirmed, so CraftVR will not mark it playable yet.</small><br><span class="pill">Waiting for QuestCraft support</span></div><div class="item"><b>QuestCraft compatible versions</b><small>Open QuestCraft on your headset to see the versions actually available in your installed launcher. CraftVR cannot change its version list yet.</small></div><button onclick="openQuestCraft()">JAVA VR STATUS</button><br><button class="secondary back" onclick="home()">BACK</button></section>
 <section id="bedrock" class="panel"><h2>Bedrock Edition</h2><p>Bedrock launching is not implemented in this preview. Use your supported official Minecraft installation for now.</p><span class="pill">Not connected</span><br><button class="secondary back" onclick="home()">BACK</button></section>
 <section id="market" class="panel"><h2>Mod Marketplace</h2><p>Sample categories only. No downloads are available in this build.</p><div class="item">🌿 <b>World and environment</b><small>Biomes, plants, and world-generation ideas.</small></div><div class="item">⚔️ <b>Items and gameplay</b><small>Tools, equipment, and gameplay additions.</small></div><div class="item">🐉 <b>Mobs and creatures</b><small>New creatures and behavior ideas.</small></div><span class="pill">Browsing preview</span><br><button class="secondary back" onclick="home()">BACK</button></section>
 <section id="packs" class="panel"><h2>My Modpacks</h2><p>Manage your saved modpack ideas. These are local lists only; CraftVR does not download or install mods yet.</p><input id="packName" placeholder="Enter a modpack name" maxlength="40"><button onclick="addPack()">CREATE MODPACK</button><h3>Pack tools</h3><input id="packSearch" placeholder="Search your modpacks" oninput="renderPacks()"><div class="pack-actions"><button class="small-button" onclick="sortPacks()">SORT A–Z</button><button class="small-button" onclick="exportPacks()">EXPORT BACKUP</button><button class="small-button" onclick="document.getElementById('importFile').click()">IMPORT BACKUP</button><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importPacks(event)"></div><div id="packList"></div><br><button class="secondary back" onclick="home()">BACK</button></section>
@@ -70,8 +70,8 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 </main>
 <script>
 function notice(message){document.getElementById('status').textContent=message;}
-function openQuestCraft(){if(window.CraftVR&&CraftVR.openQuestCraft){CraftVR.openQuestCraft();}else{notice('Open this feature from the installed CraftVR Android app on your Quest.');}}
-function questCraftMissing(){notice('QuestCraft was not found. Make sure QuestCraft is installed on this headset.');}
+function openQuestCraft(){notice('CraftVR is staying in its own launcher. Its native 3D world and Java VR integration are not built yet.');}
+function questCraftMissing(){notice('CraftVR native VR is not connected yet.');}
 function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('status').textContent='Opened '+id+' section';}
 function home(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('status').textContent='CraftVR 0.2 • Interface preview';}
 function getPacks(){let p=[];try{p=JSON.parse(localStorage.getItem('craftvr_modpacks')||'[]');}catch(e){}return p.map(x=>typeof x==='string'?{name:x,favorite:false,notes:''}:x).filter(x=>x&&x.name);}
