@@ -48,7 +48,7 @@ let selectedColor = 0x66a84f;
 const blocks = [];
 function addBlock(x,y,z,color=selectedColor){
  const mesh=new THREE.Mesh(blockGeo,new THREE.MeshStandardMaterial({color,roughness:.88}));
- mesh.position.set(Math.round(x),Math.round(y),Math.round(z)); mesh.castShadow=true; mesh.receiveShadow=true;
+ mesh.position.set(Math.round(x),Math.round(y*2)/2,Math.round(z)); mesh.castShadow=true; mesh.receiveShadow=true;
  mesh.userData.craftBlock=true; scene.add(mesh); blocks.push(mesh); return mesh;
 }
 function tree(x,z){
