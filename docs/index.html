@@ -18,7 +18,7 @@ canvas{display:block;touch-action:none}
 <div id="hud">
 <strong>CRAFTVR</strong><small>3D BLOCK WORLD • QUEST TEST BUILD</small>
 <button id="vr">ENTER VR</button>
-<div><button class="swatch" data-color="#66a84f" style="background:#66a84f" aria-label="Grass"></button><button class="swatch" data-color="#8b5a35" style="background:#8b5a35" aria-label="Wood"></button><button class="swatch" data-color="#929ba3" style="background:#929ba3" aria-label="Stone"></button><button class="swatch" data-color="#4f9fd1" style="background:#4f9fd1" aria-label="Blue"></button></div>
+<div><button class="swatch" data-color="#66a84f" style="background:#66a84f" aria-label="Grass"></button><button class="swatch" data-color="#8b5a35" style="background:#8b5a35" aria-label="Wood"></button><button class="swatch" data-color="#929ba3" style="background:#929ba3" aria-label="Stone"></button><button class="swatch" data-color="#4f9fd1" style="background:#4f9fd1" aria-label="Blue"></button><button class="swatch" data-color="#d9c27a" style="background:#d9c27a" aria-label="Sand"></button><button class="swatch" data-color="#a64f3c" style="background:#a64f3c" aria-label="Brick"></button></div>
 <div id="status">Loading world…</div>
 </div>
 <div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: enter VR, point a controller, press trigger to place</div>
@@ -43,8 +43,9 @@ const groundMat = new THREE.MeshStandardMaterial({color:0x5f9d43});
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(100,100),groundMat); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 const grid = new THREE.GridHelper(40,40,0x315e31,0x57834b); grid.position.y=.012; scene.add(grid);
 const blockGeo = new THREE.BoxGeometry(1,1,1);
-const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1};
-let selectedColor = 0x66a84f;
+const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1,sand:0xd9c27a,brick:0xa64f3c};
+const inventoryColors=[0x66a84f,0x8b5a35,0x929ba3,0x4f9fd1,0xd9c27a,0xa64f3c];
+let selectedColor = inventoryColors[0];
 const blocks = [];
 const SAVE_KEY = 'craftvr-world-v1';
 let worldReady = false;
@@ -91,6 +92,19 @@ function removeAtRay(ray){
 }
 renderer.domElement.addEventListener('pointerdown',e=>{if(renderer.xr.isPresenting)return;if(e.button===0)placeAtHit(desktopRay());});
 renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();if(!renderer.xr.isPresenting)removeAtRay(desktopRay());});
+// A small six-slot hotbar is attached to the headset view so it is visible in VR.
+const inventoryBar=new THREE.Group(); camera.add(inventoryBar);
+inventoryBar.position.set(0,-.34,-1.15);
+const inventorySlots=[];
+inventoryColors.forEach((color,index)=>{
+ const slot=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.035),new THREE.MeshStandardMaterial({color,roughness:.8}));
+ slot.position.x=(index-2.5)*.18; slot.userData.inventoryColor=color; inventoryBar.add(slot); inventorySlots.push(slot);
+});
+function selectInventorySlot(slot){
+ selectedColor=slot.userData.inventoryColor;
+ inventorySlots.forEach(s=>s.scale.setScalar(s===slot?1.18:1));
+ status.textContent="Selected block: "+(inventoryColors.indexOf(selectedColor)+1)+". Left trigger builds; right trigger breaks.";
+}
 const controllers=[];
 for(let i=0;i<2;i++){
  const c=renderer.xr.getController(i); rig.add(c);
@@ -99,7 +113,10 @@ for(let i=0;i<2;i++){
  c.addEventListener('connected',e=>{c.userData.handedness=e.data?.handedness||'unknown';});
  c.addEventListener('select',()=>{
   raycaster.setFromXRController(c);
-  if(c.userData.handedness==='left') placeAtHit(raycaster);
+  if(c.userData.handedness==='left'){
+   const slotHit=raycaster.intersectObjects(inventorySlots,false)[0];
+   if(slotHit) selectInventorySlot(slotHit.object); else placeAtHit(raycaster);
+  }
   else if(c.userData.handedness==='right') removeAtRay(raycaster);
  });
  controllers.push(c);
@@ -118,7 +135,7 @@ function animate(){
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);
-document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{selectedColor=new THREE.Color(b.dataset.color).getHex();status.textContent='Block selected. Click or point and trigger to place it.';}));
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{selectedColor=new THREE.Color(b.dataset.color).getHex();inventorySlots.forEach(s=>s.scale.setScalar(s.userData.inventoryColor===selectedColor?1.18:1));status.textContent='Block selected. Click or point and trigger to place it.';}));
 document.querySelector('#vr').addEventListener('click',async()=>{
  try{
   if(!navigator.xr){status.textContent='WebXR is not available in this browser. Open this page in Meta Quest Browser.';return;}
