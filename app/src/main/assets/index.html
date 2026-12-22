@@ -70,7 +70,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 </main>
 <script>
 function notice(message){document.getElementById('status').textContent=message;}
-function playCraftVR(){notice('Opening the CraftVR 3D test world...');window.location.href='https://timeteam9216-art.github.io/CraftVR/';}
+function playCraftVR(){notice('Opening CraftVR in the Quest Browser...');if(window.CraftVR&&CraftVR.openWorld){CraftVR.openWorld();}else{window.location.href='https://timeteam9216-art.github.io/CraftVR/';}}
 function questCraftMissing(){notice('CraftVR native VR is not connected yet.');}
 function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('status').textContent='Opened '+id+' section';}
 function home(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('status').textContent='CraftVR 0.2 • Interface preview';}
