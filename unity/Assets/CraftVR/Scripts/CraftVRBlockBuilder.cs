@@ -19,6 +19,13 @@ public class CraftVRBlockBuilder : MonoBehaviour
     [SerializeField, Min(0.5f)] private float rayDistance = 6f;
     [SerializeField, Min(0.05f)] private float gridSize = 0.5f;
 
+    /// <summary>Changes the prefab used by the next placement action.</summary>
+    public void SetBlockPrefab(GameObject prefab)
+    {
+        if (prefab != null)
+            blockPrefab = prefab;
+    }
+
     private void OnEnable()
     {
         placeAction?.action?.Enable();
