@@ -46,10 +46,17 @@ const blockGeo = new THREE.BoxGeometry(1,1,1);
 const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1};
 let selectedColor = 0x66a84f;
 const blocks = [];
+const SAVE_KEY = 'craftvr-world-v1';
+let worldReady = false;
+function saveWorld(){
+ if(!worldReady) return;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(blocks.map(b=>({x:b.position.x,y:b.position.y,z:b.position.z,color:b.material.color.getHex()}))));status.textContent='World saved on this device.';}
+ catch(err){status.textContent='Could not save world: '+err.message;}
+}
 function addBlock(x,y,z,color=selectedColor){
  const mesh=new THREE.Mesh(blockGeo,new THREE.MeshStandardMaterial({color,roughness:.88}));
  mesh.position.set(Math.round(x),Math.round(y*2)/2,Math.round(z)); mesh.castShadow=true; mesh.receiveShadow=true;
- mesh.userData.craftBlock=true; scene.add(mesh); blocks.push(mesh); return mesh;
+ mesh.userData.craftBlock=true; scene.add(mesh); blocks.push(mesh); saveWorld(); return mesh;
 }
 function tree(x,z){
  for(let y=1;y<4;y++) addBlock(x,y,z,blockMats.wood);
@@ -58,6 +65,16 @@ function tree(x,z){
 for(let x=-5;x<=5;x++) for(let z=-5;z<=5;z++) if(Math.abs(x)>1||Math.abs(z)>1) addBlock(x,-.5,z,0x6eae4e);
 tree(-4,-3);tree(4,-4);tree(-5,4);
 for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++) if((x+z)%2===0) addBlock(x,0,z,0xc5a66a);
+// Restore the player's last saved block layout, if one exists.
+try{
+ const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+ if(Array.isArray(saved)){
+  for(const b of blocks) scene.remove(b);
+  blocks.length=0;
+  for(const b of saved){if(Number.isFinite(b.x)&&Number.isFinite(b.y)&&Number.isFinite(b.z)&&Number.isFinite(b.color)) addBlock(b.x,b.y,b.z,b.color);}
+ }
+}catch(err){console.warn('CraftVR save could not be loaded',err);}
+worldReady=true;
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 function desktopRay(){raycaster.setFromCamera(center,camera);return raycaster;}
@@ -70,7 +87,7 @@ function placeAtHit(ray){
  addBlock(Math.round(p.x),Math.max(.5,Math.round(p.y)),Math.round(p.z));
 }
 function removeAtRay(ray){
- const hit=ray.intersectObjects(blocks,false)[0]; if(hit){scene.remove(hit.object);const i=blocks.indexOf(hit.object);if(i>=0)blocks.splice(i,1);}
+ const hit=ray.intersectObjects(blocks,false)[0]; if(hit){scene.remove(hit.object);const i=blocks.indexOf(hit.object);if(i>=0)blocks.splice(i,1);saveWorld();}
 }
 renderer.domElement.addEventListener('pointerdown',e=>{if(renderer.xr.isPresenting)return;if(e.button===0)placeAtHit(desktopRay());});
 renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();if(!renderer.xr.isPresenting)removeAtRay(desktopRay());});
@@ -109,12 +126,13 @@ document.querySelector('#vr').addEventListener('click',async()=>{
   if(!supported){status.textContent='This browser does not report immersive VR support.';return;}
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
   await renderer.xr.setSession(session);
-  status.textContent='VR connected. Point a controller and press trigger to place blocks; squeeze to remove.';
-  session.addEventListener('end',()=>status.textContent='VR session ended. Your test world resets when the page reloads.');
+  status.textContent='VR connected. Left trigger builds; right trigger breaks. Your blocks save automatically.';
+  session.addEventListener('end',()=>status.textContent='VR session ended. Your world is saved on this device.');
  }catch(err){status.textContent='VR could not start: '+err.message;}
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-status.textContent='World ready. Select a block color and start building.';
+status.textContent='World ready. Select a color and build. Changes save automatically on this device.';
+addEventListener('pagehide',saveWorld);
 </script>
 </body>
 </html>
