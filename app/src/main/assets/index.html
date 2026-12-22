@@ -46,12 +46,12 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 <div class="eyebrow">YOUR BLOCK WORLD STARTS HERE</div>
 <h1>Welcome to CraftVR</h1>
 <p>Your home for Minecraft editions, add-ons, and modpack ideas on Quest.</p>
-<button onclick="openQuestCraft()">OPEN CRAFTVR</button>
+<button onclick="playCraftVR()">PLAY TEST WORLD</button>
 <div class="status" id="status">CraftVR 0.3 • Version support preview</div>
 </section>
 <h2>Game editions</h2>
 <div class="grid">
-<div class="tile">☕<b>Java Edition</b><small>Java VR integration is planned. This preview does not launch QuestCraft.</small><br><button class="secondary" onclick="showPanel('versions')">VERSIONS</button> <button class="secondary" onclick="openQuestCraft()">JAVA VR STATUS</button></div>
+<div class="tile">☕<b>Java Edition</b><small>Java VR integration is planned. This preview does not launch QuestCraft.</small><br><button class="secondary" onclick="showPanel('versions')">VERSIONS</button> <button class="secondary" onclick="playCraftVR()">JAVA VR STATUS</button></div>
 <div class="tile">🧱<b>Bedrock Edition</b><small>Bedrock launching is not connected yet.</small><br><button class="secondary" onclick="showPanel('bedrock')">VIEW DETAILS</button></div>
 </div>
 <h2>Your tools</h2>
@@ -70,7 +70,7 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #42664d;backgr
 </main>
 <script>
 function notice(message){document.getElementById('status').textContent=message;}
-function openQuestCraft(){notice('CraftVR is staying in its own launcher. Its native 3D world and Java VR integration are not built yet.');}
+function playCraftVR(){notice('Opening the CraftVR 3D test world...');window.location.href='https://timeteam9216-art.github.io/CraftVR/';}
 function questCraftMissing(){notice('CraftVR native VR is not connected yet.');}
 function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('status').textContent='Opened '+id+' section';}
 function home(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('status').textContent='CraftVR 0.2 • Interface preview';}
