@@ -20,6 +20,10 @@ A small 3D workshop in which the player can aim a controller ray at a surface, p
 8. Bind the place action to the controller trigger and the remove action to a suitable controller button. Enable the actions.
 9. Build and test on the Quest 3S.
 
+## Player movement prototype
+
+`CraftVRPlayerMovement` adds basic headset-facing joystick movement, gravity, and snap turning (45 degrees by default) or optional smooth turning. Add a `CharacterController` to the XR Origin, attach this script to the same XR Origin, assign the headset camera, and assign Input System actions: a `Vector2` move action and a `float` turn action. Bind these to the Quest controller thumbstick using the Input System / XR Interaction Toolkit Starter Assets. Tune the CharacterController height, radius, and center to fit the player. This is starter code and has not yet been tested in a configured Unity Quest project.
+
 ## Block builder settings
 
 - `controllerRayOrigin`: the controller transform whose forward direction is used for aiming.
