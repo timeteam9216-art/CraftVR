@@ -78,8 +78,13 @@ const controllers=[];
 for(let i=0;i<2;i++){
  const c=renderer.xr.getController(i); rig.add(c);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-5)]),new THREE.LineBasicMaterial({color:0xffffff}));
- c.add(line); c.addEventListener('select',()=>{raycaster.setFromXRController(c);placeAtHit(raycaster);});
- c.addEventListener('squeeze',()=>{raycaster.setFromXRController(c);removeAtRay(raycaster);});
+ c.add(line);
+ c.addEventListener('connected',e=>{c.userData.handedness=e.data?.handedness||'unknown';});
+ c.addEventListener('select',()=>{
+  raycaster.setFromXRController(c);
+  if(c.userData.handedness==='left') placeAtHit(raycaster);
+  else if(c.userData.handedness==='right') removeAtRay(raycaster);
+ });
  controllers.push(c);
 }
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
