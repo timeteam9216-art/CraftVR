@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CraftVR — Block World</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07130e;font-family:system-ui,Arial,sans-serif}
+#hud{position:fixed;z-index:5;left:12px;top:12px;max-width:min(360px,calc(100vw - 24px));padding:13px 15px;border:1px solid #4a8061;border-radius:15px;background:#071a12eF;color:#effff3;backdrop-filter:blur(8px)}
+#hud strong{display:block;font-size:18px;letter-spacing:2px}#hud small{display:block;color:#b9d9c3;margin:4px 0 10px}
+button{border:1px solid #7dbb8d;border-radius:10px;background:#174b2c;color:white;padding:9px 12px;font-weight:700;margin:3px;cursor:pointer}
+button:active{transform:scale(.97)}.swatch{width:35px;height:32px;padding:0;border:2px solid #d9f5df}
+#status{font-size:12px;color:#c7e8cf;margin-top:7px}#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;background:#071a12d9;color:#effff3;border:1px solid #4a8061;border-radius:12px;padding:9px 13px;font-size:12px;text-align:center;max-width:calc(100vw - 24px)}
+canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<div id="hud">
+<strong>CRAFTVR</strong><small>3D BLOCK WORLD • QUEST TEST BUILD</small>
+<button id="vr">ENTER VR</button>
+<div><button class="swatch" data-color="#66a84f" style="background:#66a84f" aria-label="Grass"></button><button class="swatch" data-color="#8b5a35" style="background:#8b5a35" aria-label="Wood"></button><button class="swatch" data-color="#929ba3" style="background:#929ba3" aria-label="Stone"></button><button class="swatch" data-color="#4f9fd1" style="background:#4f9fd1" aria-label="Blue"></button></div>
+<div id="status">Loading world…</div>
+</div>
+<div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: enter VR, point a controller, press trigger to place</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+
+const status = document.querySelector('#status');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bd4f2);
+scene.fog = new THREE.Fog(0x9bd4f2, 24, 65);
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 100);
+camera.position.set(0,1.65,0);
+const rig = new THREE.Group(); rig.position.set(0,0,6); rig.add(camera); scene.add(rig);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor');
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf1ff,0x50613b,2.1));
+const sun = new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(-8,15,8); sun.castShadow=true; scene.add(sun);
+const groundMat = new THREE.MeshStandardMaterial({color:0x5f9d43});
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(100,100),groundMat); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const grid = new THREE.GridHelper(40,40,0x315e31,0x57834b); grid.position.y=.012; scene.add(grid);
+const blockGeo = new THREE.BoxGeometry(1,1,1);
+const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1};
+let selectedColor = 0x66a84f;
+const blocks = [];
+function addBlock(x,y,z,color=selectedColor){
+ const mesh=new THREE.Mesh(blockGeo,new THREE.MeshStandardMaterial({color,roughness:.88}));
+ mesh.position.set(Math.round(x),Math.round(y),Math.round(z)); mesh.castShadow=true; mesh.receiveShadow=true;
+ mesh.userData.craftBlock=true; scene.add(mesh); blocks.push(mesh); return mesh;
+}
+function tree(x,z){
+ for(let y=1;y<4;y++) addBlock(x,y,z,blockMats.wood);
+ for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) for(let y=3;y<=4;y++) if(Math.abs(dx)+Math.abs(dz)<3)addBlock(x+dx,y,z+dz,0x347e3c);
+}
+for(let x=-5;x<=5;x++) for(let z=-5;z<=5;z++) if(Math.abs(x)>1||Math.abs(z)>1) addBlock(x,-.5,z,0x6eae4e);
+tree(-4,-3);tree(4,-4);tree(-5,4);
+for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++) if((x+z)%2===0) addBlock(x,0,z,0xc5a66a);
+const raycaster=new THREE.Raycaster();
+const center=new THREE.Vector2(0,0);
+function desktopRay(){raycaster.setFromCamera(center,camera);return raycaster;}
+function placeAtHit(ray){
+ const targets=[...blocks,ground]; const hits=ray.intersectObjects(targets,false);
+ if(!hits.length)return;
+ const hit=hits[0]; let p=hit.point.clone();
+ if(hit.object.userData.craftBlock && hit.face) p.add(hit.face.normal.clone().multiplyScalar(.51));
+ else p.y=.5;
+ addBlock(Math.round(p.x),Math.max(.5,Math.round(p.y)),Math.round(p.z));
+}
+function removeAtRay(ray){
+ const hit=ray.intersectObjects(blocks,false)[0]; if(hit){scene.remove(hit.object);const i=blocks.indexOf(hit.object);if(i>=0)blocks.splice(i,1);}
+}
+renderer.domElement.addEventListener('pointerdown',e=>{if(renderer.xr.isPresenting)return;if(e.button===0)placeAtHit(desktopRay());});
+renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();if(!renderer.xr.isPresenting)removeAtRay(desktopRay());});
+const controllers=[];
+for(let i=0;i<2;i++){
+ const c=renderer.xr.getController(i); rig.add(c);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-5)]),new THREE.LineBasicMaterial({color:0xffffff}));
+ c.add(line); c.addEventListener('select',()=>{raycaster.setFromXRController(c);placeAtHit(raycaster);});
+ c.addEventListener('squeeze',()=>{raycaster.setFromXRController(c);removeAtRay(raycaster);});
+ controllers.push(c);
+}
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function animate(){
+ const delta=Math.min(renderer.getDelta?.()||.016,.05);
+ if(!renderer.xr.isPresenting){
+  const speed=delta*5; const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
+  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).negate();
+  if(keys.w||keys.arrowup)rig.position.addScaledVector(forward,speed);
+  if(keys.s||keys.arrowdown)rig.position.addScaledVector(forward,-speed);
+  if(keys.a||keys.arrowleft)rig.position.addScaledVector(right,-speed);
+  if(keys.d||keys.arrowright)rig.position.addScaledVector(right,speed);
+ }
+ renderer.render(scene,camera);
+}
+renderer.setAnimationLoop(animate);
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{selectedColor=new THREE.Color(b.dataset.color).getHex();status.textContent='Block selected. Click or point and trigger to place it.';}));
+document.querySelector('#vr').addEventListener('click',async()=>{
+ try{
+  if(!navigator.xr){status.textContent='WebXR is not available in this browser. Open this page in Meta Quest Browser.';return;}
+  const supported=await navigator.xr.isSessionSupported('immersive-vr');
+  if(!supported){status.textContent='This browser does not report immersive VR support.';return;}
+  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+  await renderer.xr.setSession(session);
+  status.textContent='VR connected. Point a controller and press trigger to place blocks; squeeze to remove.';
+  session.addEventListener('end',()=>status.textContent='VR session ended. Your test world resets when the page reloads.');
+ }catch(err){status.textContent='VR could not start: '+err.message;}
+});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+status.textContent='World ready. Select a block color and start building.';
+</script>
+</body>
+</html>
