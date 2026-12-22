@@ -40,6 +40,33 @@ The next starter scripts are now included:
 
 These scripts are source-code building blocks only. The Unity scenes, XR packages, input bindings, prefab assignments, Android/Quest settings, and a tested Quest APK have not been created by these GitHub commits. The current installed CraftVR APK will not change until a new Android/Unity build is produced and installed.
 
+## Home and world scene helpers
+
+Five more scene-setup helpers have been added:
+
+- `CraftVRHomeMenu`: a small method for a Unity home-screen button to call `CraftVRWorldEntry.EnterWorld()`.
+- `CraftVRWorldBootstrap`: builds the workshop and places the assigned player rig at the assigned spawn transform.
+- `CraftVRSpawnPoint`: a visible gizmo marker for the spawn location in the Unity editor.
+- `CraftVRPauseMenu`: pause/resume methods for a pause panel.
+- `CraftVRWorldSceneValidator`: reports missing scene references in the Unity Console.
+
+### Wire the two scenes
+
+**CraftVRHome scene**
+1. Create a Unity scene named `CraftVRHome`.
+2. Add a Canvas and a Play Button.
+3. Add `CraftVRWorldEntry` to an empty GameObject. Set its scene name to `CraftVRWorld`.
+4. Add `CraftVRHomeMenu` to the Canvas or another menu object. Drag the object containing `CraftVRWorldEntry` into its field.
+5. On the Play Button's OnClick list, add the object with `CraftVRHomeMenu` and select `CraftVRHomeMenu.EnterWorld()`.
+
+**CraftVRWorld scene**
+1. Create a Unity scene named `CraftVRWorld`. Add a floor/workshop builder, an XR Origin, and a spawn marker.
+2. Add `CraftVRWorldBootstrap` to an empty GameObject. Assign the workshop builder, XR Origin root, and spawn marker transform.
+3. Add `CraftVRWorldSceneValidator` and assign the world bootstrap, workshop builder, player movement, block builder, and save system.
+4. Add both scenes to Build Settings / Build Profiles in this order: `CraftVRHome`, then `CraftVRWorld`.
+
+**Important limitation:** these are helper scripts, not prebuilt Unity scenes. No Unity Editor or Quest build has run in this repository, so the Play-to-world flow is not yet verified and will not change the currently installed Android launcher APK. A configured OpenXR project, actual XR Origin/controller bindings, scene assets, and a successful Quest APK build are still required.
+
 ## Player movement prototype
 
 `CraftVRPlayerMovement` adds basic headset-facing joystick movement, gravity, and snap turning (45 degrees by default) or optional smooth turning. Add a `CharacterController` to the XR Origin, attach this script to the same XR Origin, assign the headset camera, and assign Input System actions: a `Vector2` move action and a `float` turn action. Bind these to the Quest controller thumbstick using the Input System / XR Interaction Toolkit Starter Assets. Tune the CharacterController height, radius, and center to fit the player. This is starter code and has not yet been tested in a configured Unity Quest project.
