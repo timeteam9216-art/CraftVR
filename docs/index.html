@@ -185,13 +185,20 @@ function lobbyCylinder(x,y,z,rTop,rBottom,h,color,segments=8,material=null){
  const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,h,segments),material||new THREE.MeshStandardMaterial({color,roughness:1}));
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
 }
+// Reuse the same crisp pixel textures as the build blocks throughout the lobby.
 const lobbyStone=materialsForBlock(0x929ba3)[0];
 const lobbyWood=materialsForBlock(0x8b5a35)[0];
 const lobbyGrass=materialsForBlock(0x66a84f)[2];
 const lobbySand=materialsForBlock(0xd9c27a)[0];
-const lobbyWater=new THREE.MeshStandardMaterial({color:0x287fba,roughness:.25,metalness:.12,transparent:true,opacity:.9});
-const lobbyGreen=new THREE.MeshStandardMaterial({color:0x286d35,roughness:1});
+const lobbyDirt= new THREE.MeshStandardMaterial({map:makePixelTexture("dirt","side"),roughness:1});
+const lobbyLeafTex=makePixelTexture("grass","top");
+const lobbyGreen=new THREE.MeshStandardMaterial({map:lobbyLeafTex,color:0x8bcf72,roughness:1});
 const lobbyFlower=new THREE.MeshStandardMaterial({color:0xe6a8c8,roughness:1});
+const waterCanvas=document.createElement("canvas");waterCanvas.width=16;waterCanvas.height=16;
+const waterCtx=waterCanvas.getContext("2d");waterCtx.fillStyle="#287fba";waterCtx.fillRect(0,0,16,16);
+for(let y=2;y<16;y+=5){waterCtx.fillStyle="#58a9d4";waterCtx.fillRect(0,y,16,1);}
+const waterTexture=new THREE.CanvasTexture(waterCanvas);waterTexture.magFilter=THREE.NearestFilter;waterTexture.colorSpace=THREE.SRGBColorSpace;
+const lobbyWater=new THREE.MeshStandardMaterial({map:waterTexture,roughness:.28,metalness:.04});
 // Broad stone plaza and raised central garden.
 lobbyBox(0,-.32,2,25,.5,26,0x777777,lobbyStone);
 lobbyBox(0,-.02,-3.5,13,.25,8,0x777777,lobbyStone);
@@ -253,7 +260,7 @@ for(const x of [-9,9])for(const z of [-5,5]){
 for(let i=0;i<11;i++){
  const x=-25+i*5,z=-18-(i%3)*3;
  lobbyBox(x,-.2,z,4.8,.9,4.4,0x777777,lobbyStone);
- lobbyBox(x,-.02,z,4.5,.22,4.1,0x286d35,lobbyGreen);
+ lobbyBox(x,-.02,z,4.5,.22,4.1,0x286d35,lobbyGrass);
  lobbyBox(x,.75,z,2.8,1.4,2.8,0x347e3c,lobbyGreen);
  lobbyBox(x,1.7,z,1.2,.8,1.2,0x8b5a35,lobbyWood);
  lobbyBox(x,2.55,z,3.2,1.25,3.2,0x286d35,lobbyGreen);
@@ -261,7 +268,7 @@ for(let i=0;i<11;i++){
 for(let i=0;i<8;i++){
  const x=18+(i%4)*3,z=-16+Math.floor(i/4)*9;
  lobbyBox(x,-.1,z,4,.8,4,0x777777,lobbyStone);
- lobbyBox(x,.45,z,3.8,.25,3.8,0x286d35,lobbyGreen);
+ lobbyBox(x,.45,z,3.8,.25,3.8,0x286d35,lobbyGrass);
  lobbyBox(x,1.4,z,1.1,1.7,1.1,0x8b5a35,lobbyWood);
  lobbyBox(x,2.5,z,3,1.2,3,0x286d35,lobbyGreen);
 }
@@ -271,7 +278,7 @@ for(let i=0;i<13;i++){
  const x=side*(15+Math.sin(i*1.7)*4),z=-17+i*3.2;
  const h=2.5+(i%4)*.8,w=3.5+(i%3)*.8;
  lobbyBox(x,-.65+h/2,z,w,h,3.2,0x777777,lobbyStone);
- lobbyBox(x,-.65+h+.12,z,w+.25,.28,3.35,0x286d35,lobbyGreen);
+ lobbyBox(x,-.65+h+.12,z,w+.25,.28,3.35,0x286d35,lobbyGrass);
 }
 for(let i=0;i<18;i++){
  const x=-10+(i%6)*4,z=8+Math.floor(i/6)*2.2;
