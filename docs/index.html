@@ -330,6 +330,8 @@ try{
  }
 }catch(err){console.warn('CraftVR save could not be loaded',err);}
 worldReady=true;
+// Keep all previously saved building blocks hidden while the player is in the spawn lobby.
+if(inLobby){for(const block of blocks)block.visible=false;}
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 function desktopRay(){raycaster.setFromCamera(center,camera);return raycaster;}
