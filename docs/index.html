@@ -316,7 +316,6 @@ welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
 let inLobby=true;
-inventoryBar.visible=false;
 blocks.forEach(block=>block.visible=false);
 grid.visible=false;
 document.querySelector('#worldToggle').addEventListener('click',()=>{
