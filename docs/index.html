@@ -35,7 +35,7 @@ canvas{display:block;touch-action:none}
 <body>
 <div id="hud">
 <strong>CRAFTVR</strong><small>3D BLOCK WORLD • QUEST TEST BUILD</small>
-<button id="vr">ENTER VR</button><button id="save">SAVE</button><button id="undo">UNDO</button><button id="redo">REDO</button><button id="day">DAY/NIGHT</button><button id="gridToggle">GRID</button>
+<button id="vr">ENTER VR</button><button id="worldToggle">ENTER BLOCK WORLD</button><button id="save">SAVE</button><button id="undo">UNDO</button><button id="redo">REDO</button><button id="day">DAY/NIGHT</button><button id="gridToggle">GRID</button>
 <div><button class="swatch" data-color="#66a84f" style="background:#66a84f" aria-label="Grass"></button><button class="swatch" data-color="#8b5a35" style="background:#8b5a35" aria-label="Wood"></button><button class="swatch" data-color="#929ba3" style="background:#929ba3" aria-label="Stone"></button><button class="swatch" data-color="#4f9fd1" style="background:#4f9fd1" aria-label="Blue"></button><button class="swatch" data-color="#d9c27a" style="background:#d9c27a" aria-label="Sand"></button><button class="swatch" data-color="#a64f3c" style="background:#a64f3c" aria-label="Brick"></button></div>
 <div id="status">Loading world…</div><div id="selected">Selected: Grass</div><div id="counts">Blocks: 0</div>
 </div>
@@ -170,6 +170,67 @@ function tree(x,z){
 for(let x=-5;x<=5;x++) for(let z=-5;z<=5;z++) if(Math.abs(x)>1||Math.abs(z)>1) addBlock(x,-.5,z,0x6eae4e);
 tree(-4,-3);tree(4,-4);tree(-5,4);
 for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++) if((x+z)%2===0) addBlock(x,0,z,0xc5a66a);
+
+// Cozy Minecraft-style spawn lobby. These decorations are separate from buildable blocks.
+const lobby = new THREE.Group();
+scene.add(lobby);
+function lobbyBox(x,y,z,w,h,d,color,material=null){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material||new THREE.MeshStandardMaterial({color,roughness:1}));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
+}
+const plankMat=materialsForBlock(0x8b5a35)[0];
+const stoneMat=materialsForBlock(0x929ba3)[0];
+const grassMat=materialsForBlock(0x66a84f)[2];
+const loungeFloor=new THREE.Mesh(new THREE.BoxGeometry(16,.22,18),plankMat);
+loungeFloor.position.set(0,-.02,3);loungeFloor.receiveShadow=true;lobby.add(loungeFloor);
+// Stone-brick walls and timber trim.
+lobbyBox(-8,2.2,3,.45,4.5,18,0x777777,stoneMat);
+lobbyBox(8,2.2,3,.45,4.5,18,0x777777,stoneMat);
+lobbyBox(0,2.2,-6,16,.5,.45,0x777777,stoneMat);
+lobbyBox(0,4.45,3,16,.35,18,0x674526,plankMat);
+for(const x of [-7.65,7.65])for(const z of [-5,0,5,10])lobbyBox(x,2.1,z,.35,4.2,.35,0x704526,plankMat);
+// A wide glowing portal-style doorway at the back.
+lobbyBox(-2.25,1.7,-5.55,.65,3.4,.65,0x777777,stoneMat);
+lobbyBox(2.25,1.7,-5.55,.65,3.4,.65,0x777777,stoneMat);
+lobbyBox(0,3.45,-5.55,5.1,.65,.65,0x777777,stoneMat);
+const portalMat=new THREE.MeshBasicMaterial({color:0x36c9ed,transparent:true,opacity:.32});
+const portal=new THREE.Mesh(new THREE.PlaneGeometry(3.9,2.8),portalMat);portal.position.set(0,1.75,-5.19);lobby.add(portal);
+lobbyBox(0,.08,-4.95,4.2,.16,.7,0x36c9ed,new THREE.MeshStandardMaterial({color:0x278ca7,emissive:0x123e55}));
+ // Comfortable block-built sofas with backs, arms, cushions and low tables.
+function sofa(x,z,flip=1){
+ lobbyBox(x,.48,z,3.3,.55,1.25,0x704526,plankMat);
+ lobbyBox(x,.98,z-.48*flip,3.3,.85,.28,0x704526,plankMat);
+ for(const side of [-1,1])lobbyBox(x+side*1.55,.75,z,.28,.9,1.25,0x704526,plankMat);
+ lobbyBox(x,.79,z+.12*flip,2.55,.18,.78,0x4c8d4c,grassMat);
+}
+sofa(-4.7,3,1);sofa(4.7,3,-1);
+lobbyBox(0,.42,3,2.2,.5,1.25,0x704526,plankMat);
+lobbyBox(0,.72,3,1.8,.12,1,0xb88a53,new THREE.MeshStandardMaterial({color:0xb88a53,roughness:.8}));
+// Lantern posts and warm lights.
+for(const x of [-6.7,6.7])for(const z of [-3,8]){
+ lobbyBox(x,1.9,z,.22,3.8,.22,0x704526,plankMat);
+ lobbyBox(x,3.85,z,.5,.5,.5,0xffd36b,new THREE.MeshStandardMaterial({color:0xffd36b,emissive:0xffa52b,emissiveIntensity:1.2}));
+ const lamp=new THREE.PointLight(0xffc46b,1.1,7);lamp.position.set(x,3.5,z);lobby.add(lamp);
+}
+// A little green wall decoration and welcome sign.
+for(const x of [-5.8,5.8]){lobbyBox(x,2.5,-5.65,1.1,1.1,.18,0x347e3c,grassMat);lobbyBox(x,1.85,-5.65,.7,.45,.2,0x8b5a35,plankMat);}
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#49301f';signCtx.fillRect(0,0,512,128);signCtx.strokeStyle='#d4a45f';signCtx.lineWidth=8;signCtx.strokeRect(5,5,502,118);
+signCtx.fillStyle='#fff2c6';signCtx.font='bold 48px monospace';signCtx.textAlign='center';signCtx.fillText('CRAFTVR LOUNGE',256,80);
+const signTex=new THREE.CanvasTexture(signCanvas);signTex.magFilter=THREE.NearestFilter;
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.3),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,3.5,-5.68);lobby.add(sign);
+let inLobby=true;
+document.querySelector('#worldToggle').addEventListener('click',()=>{
+ inLobby=!inLobby;lobby.visible=inLobby;
+ document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO LOBBY';
+ document.querySelector('#hud small').textContent=inLobby?'CRAFTVR LOUNGE • QUEST HANGOUT':'BLOCK WORLD • BUILD MODE';
+ status.textContent=inLobby?'Welcome to the lounge. Relax here, or enter the block world.':'Block world active. Build and explore!';
+ document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
+ document.querySelector('#crosshair').style.display=inLobby?'none':'block';
+});
+document.querySelector('#hud small').textContent='CRAFTVR LOUNGE • QUEST HANGOUT';
+document.querySelector('#mcbar').style.display='none';
+document.querySelector('#crosshair').style.display='none';
 // Restore the player's last saved block layout, if one exists.
 try{
  const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
