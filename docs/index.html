@@ -272,8 +272,10 @@ welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
 let inLobby=true;
+blocks.forEach(block=>block.visible=false);
+grid.visible=false;
 document.querySelector('#worldToggle').addEventListener('click',()=>{
- inLobby=!inLobby;lobby.visible=inLobby;
+ inLobby=!inLobby;lobby.visible=inLobby;blocks.forEach(block=>block.visible=!inLobby);grid.visible=!inLobby;
  document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO LOBBY';
  document.querySelector('#hud small').textContent=inLobby?'ISLAND SPAWN • HANGOUT':'BLOCK WORLD • BUILD MODE';
  status.textContent=inLobby?'Welcome to the island spawn. Relax and enjoy the view.':'Block world active. Build and explore!';
