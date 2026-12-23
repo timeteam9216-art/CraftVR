@@ -206,7 +206,9 @@ for(let y=2;y<16;y+=5){waterCtx.fillStyle="#58a9d4";waterCtx.fillRect(0,y,16,1);
 const waterTexture=new THREE.CanvasTexture(waterCanvas);waterTexture.magFilter=THREE.NearestFilter;waterTexture.colorSpace=THREE.SRGBColorSpace;
 const lobbyWater=new THREE.MeshStandardMaterial({map:waterTexture,roughness:.28,metalness:.04});
 // Broad stone plaza and raised central garden.
-const plazaFaces=materialsForBlock(0x929ba3);\nplazaFaces.forEach((m,i)=>{m.map.wrapS=THREE.RepeatWrapping;m.map.wrapT=THREE.RepeatWrapping;m.map.repeat.set(i===2?12:5,i===2?12:4);m.map.needsUpdate=true;});\nlobbyBox(0,-.32,2,25,.5,26,0x777777,plazaFaces);
+const plazaFaces=materialsForBlock(0x929ba3);
+plazaFaces.forEach((m,i)=>{m.map.wrapS=THREE.RepeatWrapping;m.map.wrapT=THREE.RepeatWrapping;m.map.repeat.set(i===2?12:5,i===2?12:4);m.map.needsUpdate=true;});
+lobbyBox(0,-.32,2,25,.5,26,0x777777,plazaFaces);
 lobbyBox(0,-.02,-3.5,13,.25,8,0x777777,plazaStone);
 for(let x=-12;x<=12;x+=2)lobbyBox(x,-.02,15,.12,.25,.7,0x777777,lobbyStone);
 // Main island edge, sandy coast and blue water beyond the plaza.
