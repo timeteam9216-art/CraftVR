@@ -113,15 +113,15 @@ function makePixelTexture(kind,face="side"){
   if(face==="top"||face==="bottom"){fill("#a87949",0,0,16,16);fill("#704526",3,3,10,10);fill("#c08a52",5,5,6,6);fill("#704526",7,7,2,2);}
   else{fill("#9a683d",0,0,16,16);for(let x of [2,6,11,14])fill("#704526",x,0,1,16);for(let y of [3,10])fill("#b27c48",0,y,16,1);}
  }else if(kind==="stone"){
-  // Exact 16x16 grayscale pixel pattern sampled from the user's selected reference face.
-  const palette=["#5f5f5f","#858485","#6c6b6b","#b1b1b1","#a3a3a3","#505050"];
-  const rows=[
-   "0100212020013412","4412120211204100","0341104121120012","2134203414201121",
-   "1220021340051331","1212100502205443","0341212211020140","2034220131110052",
-   "1122112013402101","4101411200241203","3243112051134121","5201340100344410",
-   "0012001212014105","0414204114205012","0431153341150121","2044500434101341"
-  ];
-  for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(palette[parseInt(rows[y][x],16)],x,y);
+  // Face-by-face grayscale pixel art sampled from the user's 3D block reference.
+  const palettes=["#303030","#484848","#606060","#787878","#909090","#a8a8a8","#c0c0c0","#d8d8d8"];
+  const faceRows={
+   top:["2322232222235532","5532322233225322","2553325323322232","2355225535223323","3222223552213553","3232322122221555","2553232233222352","2255222353332212","3322332235522323","5323533222253225","5255332213355323","1223552322555532","2232223232235321","2535225335221232","2553315553312323","2255122555323553"],
+   left:["2111144321332141","1441223314223443","4433141244324431","4342343243214321","1321434322312332","1111433323121123","1443123212134412","4432312132144321","4433111343143232","4342131433214331","3321432431212321","1113444132111213","3114443211133144","4313432313443134","4231321114442313","3321134321433212"],
+   right:["1111032111111121","1221111113111321","2311121132113211","2121131121112111","0111312111111111","1011211111111111","1321111111113211","2311111111032111","3211101131121111","2121111311112111","1111311211111111","1011232111101111","1102221111011123","3111211111231112","2111111102231111","1110113111311111"]
+  };
+  const rows=faceRows[face]||faceRows.left;
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(palettes[parseInt(rows[y][x],16)],x,y);
  }else if(kind==="sand"){
   fill("#d8c27b",0,0,16,16);for(let i=0;i<28;i++)fill(i%2?"#ead99a":"#c3ad68",Math.floor(rand()*16),Math.floor(rand()*16));
  }else if(kind==="brick"){
@@ -147,6 +147,7 @@ function materialsForBlock(color){
  const make=(face)=>new THREE.MeshStandardMaterial({map:makePixelTexture(kind==="grass-leaves"?"grass":kind,face),roughness:1});
  if(kind==="grass")return [make("side"),make("side"),make("top"),make("bottom"),make("side"),make("side")];
  if(kind==="wood")return [make("side"),make("side"),make("top"),make("bottom"),make("side"),make("side")];
+ if(kind==="stone")return [make("right"),make("left"),make("top"),make("left"),make("left"),make("right")];
  return [make("side"),make("side"),make("top"),make("bottom"),make("side"),make("side")];
 }
 const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1,sand:0xd9c27a,brick:0xa64f3c};
@@ -211,6 +212,11 @@ const waterCtx=waterCanvas.getContext("2d");waterCtx.fillStyle="#287fba";waterCt
 for(let y=2;y<16;y+=5){waterCtx.fillStyle="#58a9d4";waterCtx.fillRect(0,y,16,1);}
 const waterTexture=new THREE.CanvasTexture(waterCanvas);waterTexture.magFilter=THREE.NearestFilter;waterTexture.colorSpace=THREE.SRGBColorSpace;
 const lobbyWater=new THREE.MeshStandardMaterial({map:waterTexture,roughness:.28,metalness:.04});
+// Reference stone showcase block placed directly in front of the lobby spawn.
+const showcaseStone=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),materialsForBlock(0x929ba3));
+showcaseStone.position.set(0,.76,8.5);
+showcaseStone.castShadow=true;showcaseStone.receiveShadow=true;
+showcaseStone.userData.lobbyShowcase=true;lobby.add(showcaseStone);
 // Broad stone plaza and raised central garden.
 const plazaFaces=materialsForBlock(0x929ba3);
 plazaFaces.forEach((m,i)=>{m.map.wrapS=THREE.RepeatWrapping;m.map.wrapT=THREE.RepeatWrapping;m.map.repeat.set(i===2?12:5,i===2?12:4);m.map.needsUpdate=true;});
