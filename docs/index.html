@@ -412,7 +412,7 @@ document.querySelectorAll('.mcslot').forEach(b=>b.addEventListener('click',()=>{
 document.querySelector("#save").addEventListener("click",()=>{saveWorld();status.textContent="Saved on this device.";});
 document.querySelector("#undo").addEventListener("click",()=>{const b=blocks.pop();if(b){undoneBlock={x:b.position.x,y:b.position.y,z:b.position.z,color:b.userData.saveColor};scene.remove(b);updateStats();saveWorld();}});
 document.querySelector("#redo").addEventListener("click",()=>{if(undoneBlock){addBlock(undoneBlock.x,undoneBlock.y,undoneBlock.z,undoneBlock.color);undoneBlock=null;status.textContent="Block restored.";}});
-document.querySelector("#day").addEventListener("click",()=>{isNight=!isNight;scene.background.set(isNight?0x101a35:0x9bd4f2);sun.intensity=isNight?.35:2.2;});
+document.querySelector("#day").addEventListener("click",()=>{isNight=!isNight;scene.background.set(isNight?0x101a35:0x9bd4f2);sun.intensity=isNight ? 0.35 : 2.2;});
 document.querySelector("#gridToggle").addEventListener("click",()=>{gridVisible=!gridVisible;grid.visible=gridVisible;});
 addEventListener("keydown",e=>{if(e.key>="1"&&e.key<="6")chooseColor(Number(e.key)-1);if(e.key.toLowerCase()==="q")cycleColor();if(e.key.toLowerCase()==="z"){const b=blocks.pop();if(b)scene.remove(b);updateStats();saveWorld();}});
 document.querySelector('#vr').addEventListener('click',async()=>{
