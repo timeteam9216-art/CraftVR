@@ -315,6 +315,9 @@ const welcomeCtx=welcomeCanvas.getContext('2d');welcomeCtx.fillStyle='#49301f';w
 welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.textAlign='center';welcomeCtx.fillText('CRAFTVR SPAWN',256,80);
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
+const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
+inventoryBar.position.set(0,-.34,-1.15);
+const inventorySlots=[];
 let inLobby=true;
 blocks.forEach(block=>block.visible=false);
 grid.visible=false;
@@ -359,10 +362,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(renderer.xr.isPresenti
 renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();if(!renderer.xr.isPresenting)removeAtRay(desktopRay());});
 // Apply lobby visibility AFTER loading saved blocks, so saved structures never leak into the hangout.
 if(inLobby){for(const block of blocks)block.visible=false;}
-// A small six-slot hotbar is attached to the headset view so it is visible in VR.
-const inventoryBar=new THREE.Group(); camera.add(inventoryBar);inventoryBar.visible=false;
-inventoryBar.position.set(0,-.34,-1.15);
-const inventorySlots=[];
+// Populate the already-created headset hotbar for build mode.
 inventoryColors.forEach((color,index)=>{
  const slot=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.035),new THREE.MeshStandardMaterial({color,roughness:.8}));
  slot.position.x=(index-2.5)*.18; slot.userData.inventoryColor=color; inventoryBar.add(slot); inventorySlots.push(slot);
