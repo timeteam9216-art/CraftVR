@@ -22,6 +22,10 @@ canvas{display:block;touch-action:none}
 <div id="status">Loading world…</div><div id="selected">Selected: Grass</div><div id="counts">Blocks: 0</div>
 </div>
 <div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: left trigger builds • right trigger breaks • A/X changes block • left stick moves</div>
+<script>
+window.addEventListener("error",e=>{const el=document.querySelector("#status");if(el)el.textContent="World error: "+(e.message||"JavaScript failed to load");});
+window.addEventListener("unhandledrejection",e=>{const el=document.querySelector("#status");if(el)el.textContent="World loading error: "+(e.reason?.message||String(e.reason));});
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 
@@ -183,7 +187,7 @@ for(let i=0;i<2;i++){
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function animate(){
  const delta=Math.min(renderer.getDelta?.()||.016,.05);
- for(const source of renderer.xr.getSession()?.inputSources||[]){if(!source.gamepad)continue;const buttons=source.gamepad.buttons;const prev=previousButtons.get(source)||[];const pressed=buttons[3]?.pressed||false;if(pressed&&!prev[3])cycleColor(source.handedness==="left"?-1:1);previousButtons.set(source,buttons.map(b=>b.pressed));}
+ for(const source of renderer.xr.getSession()?.inputSources||[]){if(!source.gamepad)continue;const buttons=source.gamepad.buttons;const prev=previousButtons.get(source)||[];const pressed=buttons[4]?.pressed||false;if(pressed&&!prev[4])cycleColor(source.handedness==="left"?-1:1);previousButtons.set(source,buttons.map(b=>b.pressed));}
  if(!renderer.xr.isPresenting){
   const speed=delta*5; const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).negate();
