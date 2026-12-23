@@ -17,11 +17,11 @@ canvas{display:block;touch-action:none}
 <body>
 <div id="hud">
 <strong>CRAFTVR</strong><small>3D BLOCK WORLD • QUEST TEST BUILD</small>
-<button id="vr">ENTER VR</button>
+<button id="vr">ENTER VR</button><button id="save">SAVE</button><button id="undo">UNDO</button><button id="redo">REDO</button><button id="day">DAY/NIGHT</button><button id="gridToggle">GRID</button>
 <div><button class="swatch" data-color="#66a84f" style="background:#66a84f" aria-label="Grass"></button><button class="swatch" data-color="#8b5a35" style="background:#8b5a35" aria-label="Wood"></button><button class="swatch" data-color="#929ba3" style="background:#929ba3" aria-label="Stone"></button><button class="swatch" data-color="#4f9fd1" style="background:#4f9fd1" aria-label="Blue"></button><button class="swatch" data-color="#d9c27a" style="background:#d9c27a" aria-label="Sand"></button><button class="swatch" data-color="#a64f3c" style="background:#a64f3c" aria-label="Brick"></button></div>
-<div id="status">Loading world…</div>
+<div id="status">Loading world…</div><div id="selected">Selected: Grass</div><div id="counts">Blocks: 0</div>
 </div>
-<div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: enter VR, point a controller, press trigger to place</div>
+<div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: left trigger builds • right trigger breaks • A/X changes block • left stick moves</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 
@@ -47,6 +47,8 @@ const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1,san
 const inventoryColors=[0x66a84f,0x8b5a35,0x929ba3,0x4f9fd1,0xd9c27a,0xa64f3c];
 let selectedColor = inventoryColors[0];
 const blocks = [];
+const undoStack=[]; const redoStack=[]; let isNight=false; let gridVisible=true;
+const colorNames=["Grass","Wood","Stone","Blue","Sand","Brick"];
 const SAVE_KEY = 'craftvr-world-v1';
 let worldReady = false;
 function saveWorld(){
@@ -59,6 +61,10 @@ function addBlock(x,y,z,color=selectedColor){
  mesh.position.set(Math.round(x),Math.round(y*2)/2,Math.round(z)); mesh.castShadow=true; mesh.receiveShadow=true;
  mesh.userData.craftBlock=true; scene.add(mesh); blocks.push(mesh); saveWorld(); return mesh;
 }
+function updateStats(){document.querySelector("#counts").textContent="Blocks: "+blocks.length;}
+function updateSelected(){const i=inventoryColors.indexOf(selectedColor);document.querySelector("#selected").textContent="Selected: "+(colorNames[i]||"Custom");}
+function chooseColor(i){i=(i+6)%6;selectedColor=inventoryColors[i];inventorySlots.forEach((slot,n)=>slot.scale.setScalar(n===i?1.2:1));updateSelected();status.textContent="Selected "+colorNames[i];}
+function cycleColor(d=1){cycleColor.index=(cycleColor.index??0);cycleColor.index=(cycleColor.index+d+6)%6;chooseColor(cycleColor.index);}
 function tree(x,z){
  for(let y=1;y<4;y++) addBlock(x,y,z,blockMats.wood);
  for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) for(let y=3;y<=4;y++) if(Math.abs(dx)+Math.abs(dz)<3)addBlock(x+dx,y,z+dz,0x347e3c);
@@ -105,7 +111,7 @@ function selectInventorySlot(slot){
  inventorySlots.forEach(s=>s.scale.setScalar(s===slot?1.18:1));
  status.textContent="Selected block: "+(inventoryColors.indexOf(selectedColor)+1)+". Left trigger builds; right trigger breaks.";
 }
-const controllers=[];
+const controllers=[]; const previousButtons=new WeakMap();
 for(let i=0;i<2;i++){
  const c=renderer.xr.getController(i); rig.add(c);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-5)]),new THREE.LineBasicMaterial({color:0xffffff}));
@@ -124,6 +130,7 @@ for(let i=0;i<2;i++){
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function animate(){
  const delta=Math.min(renderer.getDelta?.()||.016,.05);
+ for(const source of renderer.xr.getSession()?.inputSources||[]){if(!source.gamepad)continue;const buttons=source.gamepad.buttons;const prev=previousButtons.get(source)||[];const pressed=buttons[4]?.pressed||false;if(pressed&&!prev[4])cycleColor(source.handedness==="left"?-1:1);previousButtons.set(source,buttons.map(b=>b.pressed));}
  if(!renderer.xr.isPresenting){
   const speed=delta*5; const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
   const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).negate();
@@ -135,7 +142,13 @@ function animate(){
  renderer.render(scene,camera);
 }
 renderer.setAnimationLoop(animate);
-document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{selectedColor=new THREE.Color(b.dataset.color).getHex();inventorySlots.forEach(s=>s.scale.setScalar(s.userData.inventoryColor===selectedColor?1.18:1));status.textContent='Block selected. Click or point and trigger to place it.';}));
+document.querySelectorAll('.swatch').forEach((b,i)=>b.addEventListener('click',()=>{chooseColor(i);}));
+document.querySelector("#save").addEventListener("click",()=>{saveWorld();status.textContent="Saved on this device.";});
+document.querySelector("#undo").addEventListener("click",()=>{const b=blocks.pop();if(b){scene.remove(b);updateStats();saveWorld();}});
+document.querySelector("#redo").addEventListener("click",()=>{status.textContent="Redo is available after an undo in a future update.";});
+document.querySelector("#day").addEventListener("click",()=>{isNight=!isNight;scene.background.set(isNight?0x101a35:0x9bd4f2);sun.intensity=isNight?.35:2.2;});
+document.querySelector("#gridToggle").addEventListener("click",()=>{gridVisible=!gridVisible;grid.visible=gridVisible;});
+addEventListener("keydown",e=>{if(e.key>="1"&&e.key<="6")chooseColor(Number(e.key)-1);if(e.key.toLowerCase()==="q")cycleColor();if(e.key.toLowerCase()==="z"){const b=blocks.pop();if(b)scene.remove(b);updateStats();saveWorld();}});
 document.querySelector('#vr').addEventListener('click',async()=>{
  try{
   if(!navigator.xr){status.textContent='WebXR is not available in this browser. Open this page in Meta Quest Browser.';return;}
@@ -148,7 +161,7 @@ document.querySelector('#vr').addEventListener('click',async()=>{
  }catch(err){status.textContent='VR could not start: '+err.message;}
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-status.textContent='World ready. Select a color and build. Changes save automatically on this device.';
+status.textContent='World ready. A/X changes blocks; 1–6 selects colors; Q cycles; Z undo.';updateSelected();updateStats();
 addEventListener('pagehide',saveWorld);
 </script>
 </body>
