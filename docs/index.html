@@ -113,21 +113,15 @@ function makePixelTexture(kind,face="side"){
   if(face==="top"||face==="bottom"){fill("#a87949",0,0,16,16);fill("#704526",3,3,10,10);fill("#c08a52",5,5,6,6);fill("#704526",7,7,2,2);}
   else{fill("#9a683d",0,0,16,16);for(let x of [2,6,11,14])fill("#704526",x,0,1,16);for(let y of [3,10])fill("#b27c48",0,y,16,1);}
  }else if(kind==="stone"){
-  // High-contrast, chunky grayscale cobblestone inspired by the user's reference block.
-  const stonePalette=["#292b2c","#3a3c3d","#4b4d4e","#5d5f60","#707273","#858788","#9b9d9e","#b5b7b7","#d0d1d0"];
-  fill("#5b5d5e",0,0,16,16);
-  // Chunky 2-pixel grayscale mosaic, with strong dark and light contrast like the reference.
-  for(let y=0;y<16;y+=2){
-   for(let x=0;x<16;x+=2){
-    const shade=stonePalette[Math.floor(rand()*stonePalette.length)];
-    fill(shade,x,y,2,2);
-    if(rand()>.58)fill(stonePalette[Math.floor(rand()*stonePalette.length)],x+(rand()>.5?1:0),y+(rand()>.5?1:0),1,1);
-   }
-  }
-  for(let i=0;i<20;i++){
-   const x=Math.floor(rand()*16),y=Math.floor(rand()*16);
-   fill(rand()>.5?"#dedfdf":"#222425",x,y,1,1);
-  }
+  // Exact 16x16 grayscale pixel pattern sampled from the user's selected reference face.
+  const palette=["#5f5f5f","#858485","#6c6b6b","#b1b1b1","#a3a3a3","#505050"];
+  const rows=[
+   "0100212020013412","4412120211204100","0341104121120012","2134203414201121",
+   "1220021340051331","1212100502205443","0341212211020140","2034220131110052",
+   "1122112013402101","4101411200241203","3243112051134121","5201340100344410",
+   "0012001212014105","0414204114205012","0431153341150121","2044500434101341"
+  ];
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(palette[parseInt(rows[y][x],16)],x,y);
  }else if(kind==="sand"){
   fill("#d8c27b",0,0,16,16);for(let i=0;i<28;i++)fill(i%2?"#ead99a":"#c3ad68",Math.floor(rand()*16),Math.floor(rand()*16));
  }else if(kind==="brick"){
