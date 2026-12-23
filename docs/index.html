@@ -206,7 +206,7 @@ for(let y=2;y<16;y+=5){waterCtx.fillStyle="#58a9d4";waterCtx.fillRect(0,y,16,1);
 const waterTexture=new THREE.CanvasTexture(waterCanvas);waterTexture.magFilter=THREE.NearestFilter;waterTexture.colorSpace=THREE.SRGBColorSpace;
 const lobbyWater=new THREE.MeshStandardMaterial({map:waterTexture,roughness:.28,metalness:.04});
 // Broad stone plaza and raised central garden.
-lobbyBox(0,-.32,2,25,.5,26,0x777777,plazaStone);
+const plazaFaces=materialsForBlock(0x929ba3);\nplazaFaces.forEach((m,i)=>{m.map.wrapS=THREE.RepeatWrapping;m.map.wrapT=THREE.RepeatWrapping;m.map.repeat.set(i===2?12:5,i===2?12:4);m.map.needsUpdate=true;});\nlobbyBox(0,-.32,2,25,.5,26,0x777777,plazaFaces);
 lobbyBox(0,-.02,-3.5,13,.25,8,0x777777,plazaStone);
 for(let x=-12;x<=12;x+=2)lobbyBox(x,-.02,15,.12,.25,.7,0x777777,lobbyStone);
 // Main island edge, sandy coast and blue water beyond the plaza.
@@ -295,7 +295,7 @@ for(let i=0;i<26;i++){
  lobbyCylinder(x,-.22,z,.18+Math.random()*.18,.28,.42,0x777777,6,lobbyStone);
 }
 // More natural tree crowns made from overlapping leaf cubes and visible trunks.
-for(const [tx,tz,scale] of [[-12,-11,1.2],[12,-12,1.3],[-16,2,1.1],[16,7,1.2],[-21,-8,1.1],[22,-4,1.25]]){
+for(const [tx,tz,scale] of [[-17,-15,.8],[17,-16,.8],[-19,3,.85],[19,8,.85],[-24,-10,.9],[24,-5,.9]]){
  lobbyBox(tx,.85*scale,tz,.42*scale,1.7*scale,.42*scale,0x8b5a35,lobbyWood);
  for(const [dx,dy,dz,size] of [[0,2.1,0,2.2],[-.8,1.8,0,1.5],[.8,1.8,0,1.5],[0,1.8,.8,1.5],[0,1.8,-.8,1.5],[0,2.9,0,1.45]]){
   lobbyBox(tx+dx*scale,dy*scale,tz+dz*scale,size*scale,size*.85*scale,size*scale,0x286d35,lobbyGreen);
@@ -320,6 +320,7 @@ welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
 let inLobby=true;
+inventoryBar.visible=false;
 blocks.forEach(block=>block.visible=false);
 grid.visible=false;
 document.querySelector('#worldToggle').addEventListener('click',()=>{
@@ -330,7 +331,7 @@ document.querySelector('#worldToggle').addEventListener('click',()=>{
  document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
  document.querySelector('#crosshair').style.display=inLobby?'none':'block';
 });
-document.querySelector('#hud small').textContent='CRAFTVR LOUNGE • QUEST HANGOUT';
+document.querySelector('#hud small').textContent='CRAFTVR ISLAND SPAWN • HANGOUT';
 document.querySelector('#mcbar').style.display='none';
 document.querySelector('#crosshair').style.display='none';
 // Restore the player's last saved block layout, if one exists.
@@ -362,7 +363,7 @@ function removeAtRay(ray){
 renderer.domElement.addEventListener('pointerdown',e=>{if(renderer.xr.isPresenting)return;if(e.button===0)placeAtHit(desktopRay());});
 renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault();if(!renderer.xr.isPresenting)removeAtRay(desktopRay());});
 // A small six-slot hotbar is attached to the headset view so it is visible in VR.
-const inventoryBar=new THREE.Group(); camera.add(inventoryBar);inventoryBar.visible=!inLobby;
+const inventoryBar=new THREE.Group(); camera.add(inventoryBar);inventoryBar.visible=false;
 inventoryBar.position.set(0,-.34,-1.15);
 const inventorySlots=[];
 inventoryColors.forEach((color,index)=>{
