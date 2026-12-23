@@ -11,6 +11,24 @@
 button{border:1px solid #7dbb8d;border-radius:10px;background:#174b2c;color:white;padding:9px 12px;font-weight:700;margin:3px;cursor:pointer}
 button:active{transform:scale(.97)}.swatch{width:35px;height:32px;padding:0;border:2px solid #d9f5df}
 #status{font-size:12px;color:#c7e8cf;margin-top:7px}#help{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:4;background:#071a12d9;color:#effff3;border:1px solid #4a8061;border-radius:12px;padding:9px 13px;font-size:12px;text-align:center;max-width:calc(100vw - 24px)}
+
+/* Minecraft-inspired in-game overlay */
+#hud{left:10px;top:10px;max-width:min(330px,calc(100vw - 20px));padding:10px 12px;border:3px solid #292929;border-radius:0;background:rgba(25,25,25,.82);box-shadow:inset 0 0 0 2px #777;color:#fff;text-shadow:2px 2px #222;backdrop-filter:none}
+#hud strong{font-family:monospace;font-size:20px;letter-spacing:3px;color:#fff}
+#hud small{color:#ddd;font-family:monospace}
+button{border:2px solid #222;border-radius:0;background:linear-gradient(#777,#555);box-shadow:inset 2px 2px #aaa,inset -2px -2px #333;color:#fff;padding:8px 10px;font-family:monospace;text-shadow:2px 2px #222}
+button:active{transform:translateY(1px);background:#444}
+.swatch{width:34px;height:32px;border:3px solid #222;box-shadow:inset 2px 2px #ddd,inset -2px -2px #555}
+#status{font-family:monospace;color:#fff}#selected,#counts{font-family:monospace}
+#help{bottom:84px;border:2px solid #222;border-radius:0;background:rgba(20,20,20,.8);box-shadow:inset 2px 2px #888,inset -2px -2px #333;font-family:monospace}
+#crosshair{position:fixed;left:50%;top:50%;z-index:3;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:1px 1px #222}
+#crosshair:before{width:2px;height:18px;left:8px;top:0}#crosshair:after{height:2px;width:18px;left:0;top:8px}
+#mcbar{position:fixed;z-index:4;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:5px;background:rgba(20,20,20,.72);border:3px solid #222;box-shadow:inset 2px 2px #888,inset -2px -2px #333}
+.mcslot{width:38px;height:38px;padding:4px;margin:0;border:2px solid #555;background:#777;box-shadow:inset 2px 2px #aaa,inset -2px -2px #333;display:grid;place-items:center}
+.mcslot.selected{outline:3px solid #fff;outline-offset:1px;background:#999}
+.mcblock{width:23px;height:23px;border:2px solid rgba(0,0,0,.4);box-shadow:inset 3px 3px rgba(255,255,255,.25),inset -3px -3px rgba(0,0,0,.2)}
+@media(max-width:430px){#hud{max-width:calc(100vw - 20px)}#hud button{padding:7px 8px;font-size:11px}.mcslot{width:32px;height:34px}.mcblock{width:20px;height:20px}#help{font-size:10px;bottom:67px}}
 canvas{display:block;touch-action:none}
 </style>
 </head>
@@ -20,6 +38,18 @@ canvas{display:block;touch-action:none}
 <button id="vr">ENTER VR</button><button id="save">SAVE</button><button id="undo">UNDO</button><button id="redo">REDO</button><button id="day">DAY/NIGHT</button><button id="gridToggle">GRID</button>
 <div><button class="swatch" data-color="#66a84f" style="background:#66a84f" aria-label="Grass"></button><button class="swatch" data-color="#8b5a35" style="background:#8b5a35" aria-label="Wood"></button><button class="swatch" data-color="#929ba3" style="background:#929ba3" aria-label="Stone"></button><button class="swatch" data-color="#4f9fd1" style="background:#4f9fd1" aria-label="Blue"></button><button class="swatch" data-color="#d9c27a" style="background:#d9c27a" aria-label="Sand"></button><button class="swatch" data-color="#a64f3c" style="background:#a64f3c" aria-label="Brick"></button></div>
 <div id="status">Loading world…</div><div id="selected">Selected: Grass</div><div id="counts">Blocks: 0</div>
+</div>
+<div id="crosshair"></div>
+<div id="mcbar" aria-label="Block hotbar">
+<button class="mcslot selected" data-slot="0" aria-label="Grass"><span class="mcblock" style="background:#66a84f"></span></button>
+<button class="mcslot" data-slot="1" aria-label="Wood"><span class="mcblock" style="background:#8b5a35"></span></button>
+<button class="mcslot" data-slot="2" aria-label="Stone"><span class="mcblock" style="background:#929ba3"></span></button>
+<button class="mcslot" data-slot="3" aria-label="Blue"><span class="mcblock" style="background:#4f9fd1"></span></button>
+<button class="mcslot" data-slot="4" aria-label="Sand"><span class="mcblock" style="background:#d9c27a"></span></button>
+<button class="mcslot" data-slot="5" aria-label="Brick"><span class="mcblock" style="background:#a64f3c"></span></button>
+<button class="mcslot" data-slot="0" aria-label="Grass"><span class="mcblock" style="background:#66a84f"></span></button>
+<button class="mcslot" data-slot="1" aria-label="Wood"><span class="mcblock" style="background:#8b5a35"></span></button>
+<button class="mcslot" data-slot="2" aria-label="Stone"><span class="mcblock" style="background:#929ba3"></span></button>
 </div>
 <div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: left trigger builds • right trigger breaks • A/X changes block • left stick moves</div>
 <script>
@@ -212,6 +242,10 @@ function animate(){
 }
 renderer.setAnimationLoop(animate);
 document.querySelectorAll('.swatch').forEach((b,i)=>b.addEventListener('click',()=>{chooseColor(i);}));
+document.querySelectorAll('.mcslot').forEach(b=>b.addEventListener('click',()=>{
+ const i=Number(b.dataset.slot);chooseColor(i);
+ document.querySelectorAll('.mcslot').forEach((slot,n)=>slot.classList.toggle('selected',n===Array.from(document.querySelectorAll('.mcslot')).indexOf(b)));
+}));
 document.querySelector("#save").addEventListener("click",()=>{saveWorld();status.textContent="Saved on this device.";});
 document.querySelector("#undo").addEventListener("click",()=>{const b=blocks.pop();if(b){undoneBlock={x:b.position.x,y:b.position.y,z:b.position.z,color:b.userData.saveColor};scene.remove(b);updateStats();saveWorld();}});
 document.querySelector("#redo").addEventListener("click",()=>{if(undoneBlock){addBlock(undoneBlock.x,undoneBlock.y,undoneBlock.z,undoneBlock.color);undoneBlock=null;status.textContent="Block restored.";}});
