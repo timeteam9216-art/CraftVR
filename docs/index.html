@@ -114,18 +114,19 @@ function makePixelTexture(kind,face="side"){
   else{fill("#9a683d",0,0,16,16);for(let x of [2,6,11,14])fill("#704526",x,0,1,16);for(let y of [3,10])fill("#b27c48",0,y,16,1);}
  }else if(kind==="stone"){
   // High-contrast, chunky grayscale cobblestone inspired by the user's reference block.
-  const stonePalette=["#3f4142","#505253","#626465","#737576","#858788","#999b9c","#adafaf","#c1c3c3","#d2d3d2"];
-  fill("#77797a",0,0,16,16);
+  const stonePalette=["#292b2c","#3a3c3d","#4b4d4e","#5d5f60","#707273","#858788","#9b9d9e","#b5b7b7","#d0d1d0"];
+  fill("#5b5d5e",0,0,16,16);
+  // Chunky 2-pixel grayscale mosaic, with strong dark and light contrast like the reference.
   for(let y=0;y<16;y+=2){
    for(let x=0;x<16;x+=2){
     const shade=stonePalette[Math.floor(rand()*stonePalette.length)];
     fill(shade,x,y,2,2);
-    if(rand()>.72)fill(stonePalette[Math.floor(rand()*stonePalette.length)],x+(rand()>.5?1:0),y+(rand()>.5?1:0),1,1);
+    if(rand()>.58)fill(stonePalette[Math.floor(rand()*stonePalette.length)],x+(rand()>.5?1:0),y+(rand()>.5?1:0),1,1);
    }
   }
-  for(let i=0;i<13;i++){
+  for(let i=0;i<20;i++){
    const x=Math.floor(rand()*16),y=Math.floor(rand()*16);
-   fill(rand()>.5?"#d0d1d0":"#343637",x,y,1,1);
+   fill(rand()>.5?"#dedfdf":"#222425",x,y,1,1);
   }
  }else if(kind==="sand"){
   fill("#d8c27b",0,0,16,16);for(let i=0;i<28;i++)fill(i%2?"#ead99a":"#c3ad68",Math.floor(rand()*16),Math.floor(rand()*16));
