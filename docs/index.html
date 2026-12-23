@@ -72,15 +72,18 @@ try {
 }
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bd4f2);
-scene.fog = new THREE.Fog(0x9bd4f2, 24, 65);
+scene.background = new THREE.Color(0x8fc8ee);
+scene.fog = new THREE.Fog(0x8fc8ee, 38, 105);
 const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 100);
 camera.position.set(0,1.65,0);
 const rig = new THREE.Group(); rig.position.set(0,0,6); rig.add(camera); scene.add(rig);
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35)); renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor');
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-0.00025;
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdaf1ff,0x50613b,2.1));
 const sun = new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(-8,15,8); sun.castShadow=true; scene.add(sun);
@@ -261,6 +264,38 @@ for(let i=0;i<8;i++){
  lobbyBox(x,.45,z,3.8,.25,3.8,0x286d35,lobbyGreen);
  lobbyBox(x,1.4,z,1.1,1.7,1.1,0x8b5a35,lobbyWood);
  lobbyBox(x,2.5,z,3,1.2,3,0x286d35,lobbyGreen);
+}
+// Richer natural detail: layered stone cliffs, grass ledges, shoreline rocks and a winding path.
+for(let i=0;i<13;i++){
+ const side=i%2===0?-1:1;
+ const x=side*(15+Math.sin(i*1.7)*4),z=-17+i*3.2;
+ const h=2.5+(i%4)*.8,w=3.5+(i%3)*.8;
+ lobbyBox(x,-.65+h/2,z,w,h,3.2,0x777777,lobbyStone);
+ lobbyBox(x,-.65+h+.12,z,w+.25,.28,3.35,0x286d35,lobbyGreen);
+}
+for(let i=0;i<18;i++){
+ const x=-10+(i%6)*4,z=8+Math.floor(i/6)*2.2;
+ lobbyBox(x,.015,z,1.8,.12,.65,0x858b8e,lobbyStone);
+}
+for(let i=0;i<26;i++){
+ const side=i%2===0?-1:1,x=side*(11+Math.random()*2),z=-9+Math.random()*21;
+ lobbyCylinder(x,-.22,z,.18+Math.random()*.18,.28,.42,0x777777,6,lobbyStone);
+}
+// More natural tree crowns made from overlapping leaf cubes and visible trunks.
+for(const [tx,tz,scale] of [[-12,-11,1.2],[12,-12,1.3],[-16,2,1.1],[16,7,1.2],[-21,-8,1.1],[22,-4,1.25]]){
+ lobbyBox(tx,.85*scale,tz,.42*scale,1.7*scale,.42*scale,0x8b5a35,lobbyWood);
+ for(const [dx,dy,dz,size] of [[0,2.1,0,2.2],[-.8,1.8,0,1.5],[.8,1.8,0,1.5],[0,1.8,.8,1.5],[0,1.8,-.8,1.5],[0,2.9,0,1.45]]){
+  lobbyBox(tx+dx*scale,dy*scale,tz+dz*scale,size*scale,size*.85*scale,size*scale,0x286d35,lobbyGreen);
+ }
+}
+// Soft block-clouds add depth to the bright distant sky.
+const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f7ff,roughness:1,transparent:true,opacity:.78});
+for(let i=0;i<9;i++){
+ const cloud=new THREE.Group();cloud.position.set(-34+i*8,15+(i%3)*2,-33-(i%2)*8);lobby.add(cloud);
+ for(let j=0;j<4;j++){
+  const puff=new THREE.Mesh(new THREE.BoxGeometry(2.6+(j%2)*.6,.7,1.5),cloudMat);
+  puff.position.set((j-1.5)*1.45,(j%2)*.28,0);cloud.add(puff);
+ }
 }
 // A distant block-built landmark silhouette across the valley.
 lobbyBox(0,2,-24,3,.8,1,0x929ba3,lobbyStone);
