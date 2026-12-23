@@ -43,6 +43,49 @@ const groundMat = new THREE.MeshStandardMaterial({color:0x5f9d43});
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(100,100),groundMat); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 const grid = new THREE.GridHelper(40,40,0x315e31,0x57834b); grid.position.y=.012; scene.add(grid);
 const blockGeo = new THREE.BoxGeometry(1,1,1);
+// Tiny 16x16 pixel-art textures, rendered with nearest-neighbour filtering.
+function pixelTexture(baseHex,kind="plain",face="all"){
+ const canvas=document.createElement("canvas");canvas.width=16;canvas.height=16;
+ const ctx=canvas.getContext("2d");
+ const base=new THREE.Color(baseHex);const rgb=[Math.round(base.r*255),Math.round(base.g*255),Math.round(base.b*255)];
+ let seed=(baseHex^0x5f3759df)>>>0;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ const shade=(amount)=>rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*amount))));
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+  let amount=.82+rand()*.32;
+  if(kind==="grass"&&face==="side"&&y<3)amount=.9+rand()*.25;
+  if(kind==="wood"&&x%4===0)amount*=.72;
+  if(kind==="brick"&&(y%4===0||(x+(Math.floor(y/4)%2)*4)%8===0))amount*=.55;
+  if(kind==="stone"&&rand()>.91)amount*=.65;
+  if(kind==="sand")amount=.9+rand()*.2;
+  const c=shade(amount);ctx.fillStyle="rgb("+c.join(",")+")";ctx.fillRect(x,y,1,1);
+ }
+ if(kind==="grass"&&face==="side"){
+  ctx.fillStyle="#4c8738";ctx.fillRect(0,0,16,3);
+  for(let x=0;x<16;x++)if(rand()>.35){ctx.fillStyle="#70bd4e";ctx.fillRect(x,2,1,2);}
+  ctx.fillStyle="#79502e";ctx.fillRect(0,4,16,12);
+  for(let i=0;i<22;i++){ctx.fillStyle=i%2?"#8b6038":"#694426";ctx.fillRect(Math.floor(rand()*16),4+Math.floor(rand()*12),1,1);}
+ }
+ if(kind==="wood"){
+  for(let x=2;x<16;x+=4){ctx.fillStyle="#684126";ctx.fillRect(x,0,1,16);}
+  for(let i=0;i<12;i++){ctx.fillStyle="#b17a48";ctx.fillRect(Math.floor(rand()*16),Math.floor(rand()*16),1,2);}
+ }
+ if(kind==="brick"){
+  for(let y=0;y<16;y+=4){ctx.fillStyle="#e0a080";ctx.fillRect(0,y,16,1);}
+  for(let y=0;y<16;y+=8)for(let x=(y?4:0);x<16;x+=8){ctx.fillStyle="#e0a080";ctx.fillRect(x,y,1,4);}
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestMipmapNearestFilter;texture.generateMipmaps=true;texture.colorSpace=THREE.SRGBColorSpace;return texture;
+}
+function materialsForBlock(color){
+ const hex=Number(color);let kind="plain";
+ if(hex===0x66a84f||hex===0x6eae4e)kind="grass";
+ else if(hex===0x8b5a35)kind="wood";
+ else if(hex===0x929ba3)kind="stone";
+ else if(hex===0xd9c27a||hex===0xc5a66a)kind="sand";
+ else if(hex===0xa64f3c)kind="brick";
+ const make=(face)=>new THREE.MeshStandardMaterial({map:pixelTexture(hex,kind,face),roughness:1});
+ if(kind==="grass")return [make("side"),make("side"),make("top"),make("bottom"),make("side"),make("side")];
+ return [make("all"),make("all"),make("all"),make("all"),make("all"),make("all")];
+}
 const blockMats = {grass:0x66a84f,wood:0x8b5a35,stone:0x929ba3,blue:0x4f9fd1,sand:0xd9c27a,brick:0xa64f3c};
 const inventoryColors=[0x66a84f,0x8b5a35,0x929ba3,0x4f9fd1,0xd9c27a,0xa64f3c];
 let selectedColor = inventoryColors[0];
@@ -53,11 +96,11 @@ const SAVE_KEY = 'craftvr-world-v1';
 let worldReady = false;
 function saveWorld(){
  if(!worldReady) return;
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(blocks.map(b=>({x:b.position.x,y:b.position.y,z:b.position.z,color:b.material.color.getHex()}))));status.textContent='World saved on this device.';}
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(blocks.map(b=>({x:b.position.x,y:b.position.y,z:b.position.z,color:b.userData.saveColor}))));status.textContent='World saved on this device.';}
  catch(err){status.textContent='Could not save world: '+err.message;}
 }
 function addBlock(x,y,z,color=selectedColor){
- const mesh=new THREE.Mesh(blockGeo,new THREE.MeshStandardMaterial({color,roughness:.88}));
+ const mesh=new THREE.Mesh(blockGeo,materialsForBlock(color));\n mesh.userData.saveColor=Number(color);
  mesh.position.set(Math.round(x),Math.round(y*2)/2,Math.round(z)); mesh.castShadow=true; mesh.receiveShadow=true;
  mesh.userData.craftBlock=true; scene.add(mesh); blocks.push(mesh); updateStats(); saveWorld(); return mesh;
 }
@@ -161,7 +204,7 @@ document.querySelector('#vr').addEventListener('click',async()=>{
  }catch(err){status.textContent='VR could not start: '+err.message;}
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-status.textContent='World ready. A/X changes blocks; 1–6 selects colors; Q cycles; Z undo.';updateSelected();updateStats();
+status.textContent='World ready. Pixel textures loaded! A/X changes blocks; 1–6 selects colors.';updateSelected();updateStats();
 addEventListener('pagehide',saveWorld);
 </script>
 </body>
