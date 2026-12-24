@@ -422,13 +422,31 @@ const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addE
 function animate(){
  const delta=Math.min(renderer.getDelta?.()||.016,.05);
  for(const source of renderer.xr.getSession()?.inputSources||[]){if(!source.gamepad)continue;const buttons=source.gamepad.buttons;const prev=previousButtons.get(source)||[];const pressed=buttons[4]?.pressed||false;if(pressed&&!prev[4])cycleColor(source.handedness==="left"?-1:1);previousButtons.set(source,buttons.map(b=>b.pressed));}
+ const moveForward=new THREE.Vector3();camera.getWorldDirection(moveForward);moveForward.y=0;moveForward.normalize();
+ const moveRight=new THREE.Vector3().crossVectors(moveForward,new THREE.Vector3(0,1,0)).negate();
  if(!renderer.xr.isPresenting){
-  const speed=delta*5; const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
-  const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).negate();
-  if(keys.w||keys.arrowup)rig.position.addScaledVector(forward,speed);
-  if(keys.s||keys.arrowdown)rig.position.addScaledVector(forward,-speed);
-  if(keys.a||keys.arrowleft)rig.position.addScaledVector(right,-speed);
-  if(keys.d||keys.arrowright)rig.position.addScaledVector(right,speed);
+  const speed=delta*5;
+  if(keys.w||keys.arrowup)rig.position.addScaledVector(moveForward,speed);
+  if(keys.s||keys.arrowdown)rig.position.addScaledVector(moveForward,-speed);
+  if(keys.a||keys.arrowleft)rig.position.addScaledVector(moveRight,-speed);
+  if(keys.d||keys.arrowright)rig.position.addScaledVector(moveRight,speed);
+ }else{
+  // Quest 3S smooth walking: the LEFT thumbstick moves the player in the direction they face.
+  const session=renderer.xr.getSession();
+  for(const source of session?.inputSources||[]){
+   if(source.handedness!=="left"||!source.gamepad)continue;
+   const axes=source.gamepad.axes||[];
+   let stickX=0,stickY=0;
+   if(axes.length>=4){stickX=axes[2]||0;stickY=axes[3]||0;}
+   if(Math.abs(stickX)<.01&&Math.abs(stickY)<.01){stickX=axes[0]||0;stickY=axes[1]||0;}
+   const dead=.16;
+   if(Math.abs(stickX)>dead||Math.abs(stickY)>dead){
+    const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
+    const walkSpeed=4.2*delta;
+    rig.position.addScaledVector(moveRight,x*walkSpeed);
+    rig.position.addScaledVector(moveForward,-y*walkSpeed);
+   }
+  }
  }
  renderer.render(scene,camera);
 }
