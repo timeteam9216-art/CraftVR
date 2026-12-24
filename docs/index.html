@@ -75,8 +75,9 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fc8ee);
 scene.fog = new THREE.Fog(0x8fc8ee, 38, 105);
 const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 100);
-camera.position.set(0,1.65,0);
-const rig = new THREE.Group(); rig.position.set(0,0,12); rig.add(camera); scene.add(rig);
+const rig = new THREE.Group(); rig.position.set(0,0,12);
+const lookPivot = new THREE.Group(); lookPivot.position.set(0,1.65,0);
+lookPivot.add(camera); rig.add(lookPivot); scene.add(rig);
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35)); renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -431,20 +432,24 @@ function animate(){
   if(keys.a||keys.arrowleft)rig.position.addScaledVector(moveRight,-speed);
   if(keys.d||keys.arrowright)rig.position.addScaledVector(moveRight,speed);
  }else{
-  // Quest 3S smooth walking: the LEFT thumbstick moves the player in the direction they face.
+  // Quest layout: RIGHT thumbstick walks; LEFT thumbstick turns and tilts the view.
   const session=renderer.xr.getSession();
   for(const source of session?.inputSources||[]){
-   if(source.handedness!=="left"||!source.gamepad)continue;
+   if(!source.gamepad)continue;
    const axes=source.gamepad.axes||[];
-   let stickX=0,stickY=0;
-   if(axes.length>=4){stickX=axes[2]||0;stickY=axes[3]||0;}
-   if(Math.abs(stickX)<.01&&Math.abs(stickY)<.01){stickX=axes[0]||0;stickY=axes[1]||0;}
+   const stickX=axes.length>=4?(axes[2]||0):(axes[0]||0);
+   const stickY=axes.length>=4?(axes[3]||0):(axes[1]||0);
    const dead=.16;
-   if(Math.abs(stickX)>dead||Math.abs(stickY)>dead){
+   if(source.handedness==="right"&&(Math.abs(stickX)>dead||Math.abs(stickY)>dead)){
     const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
     const walkSpeed=4.2*delta;
     rig.position.addScaledVector(moveRight,x*walkSpeed);
     rig.position.addScaledVector(moveForward,-y*walkSpeed);
+   }
+   if(source.handedness==="left"&&(Math.abs(stickX)>dead||Math.abs(stickY)>dead)){
+    const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
+    rig.rotation.y-=x*2.2*delta;
+    lookPivot.rotation.x=Math.max(-.85,Math.min(.85,lookPivot.rotation.x-y*1.8*delta));
    }
   }
  }
