@@ -296,20 +296,6 @@ document.querySelector('#crosshair').style.display='none';
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
 inventoryBar.position.set(0,-.16,-.92); inventoryBar.scale.setScalar(1.12);
 const inventorySlots=[];
-let inLobby=true;
-blocks.forEach(block=>block.visible=false);
-grid.visible=false;
-document.querySelector('#worldToggle').addEventListener('click',()=>{
- inLobby=!inLobby;lobby.visible=inLobby;blocks.forEach(block=>block.visible=!inLobby);grid.visible=!inLobby;inventoryBar.visible=!inLobby;
- document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO LOBBY';
- document.querySelector('#hud small').textContent=inLobby?'ISLAND SPAWN • HANGOUT':'BLOCK WORLD • BUILD MODE';
- status.textContent=inLobby?'Welcome to the island spawn. Relax and enjoy the view.':'Block world active. Build and explore!';
- document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
- document.querySelector('#crosshair').style.display=inLobby?'none':'block';
-});
-document.querySelector('#hud small').textContent='CRAFTVR ISLAND SPAWN • HANGOUT';
-document.querySelector('#mcbar').style.display='none';
-document.querySelector('#crosshair').style.display='none';
 // Restore the player's last saved block layout, if one exists.
 try{
  const saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
