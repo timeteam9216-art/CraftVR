@@ -347,7 +347,7 @@ welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
-inventoryBar.position.set(0,-.34,-1.15);
+inventoryBar.position.set(0,-.16,-.92); inventoryBar.scale.setScalar(1.12);
 const inventorySlots=[];
 let inLobby=true;
 blocks.forEach(block=>block.visible=false);
@@ -442,14 +442,18 @@ function animate(){
    const dead=.16;
    if(source.handedness==="right"&&(Math.abs(stickX)>dead||Math.abs(stickY)>dead)){
     const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
-    const walkSpeed=4.2*delta;
-    rig.position.addScaledVector(moveRight,x*walkSpeed);
-    rig.position.addScaledVector(moveForward,-y*walkSpeed);
+    const walkSpeed=5.4*delta;
+    // Softer response near the thumbstick centre, with a little extra speed at full tilt.
+    const walkX=Math.sign(x)*Math.pow(Math.min(1,Math.abs(x)),1.15);
+    const walkY=Math.sign(y)*Math.pow(Math.min(1,Math.abs(y)),1.15);
+    rig.position.addScaledVector(moveRight,walkX*walkSpeed);
+    rig.position.addScaledVector(moveForward,-walkY*walkSpeed);
    }
    if(source.handedness==="left"&&(Math.abs(stickX)>dead||Math.abs(stickY)>dead)){
     const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
-    rig.rotation.y-=x*2.2*delta;
-    lookPivot.rotation.x=Math.max(-.85,Math.min(.85,lookPivot.rotation.x-y*1.8*delta));
+    // Left stick: comfortable continuous turning and a wider up/down look range.
+    rig.rotation.y-=x*2.8*delta;
+    lookPivot.rotation.x=Math.max(-1.05,Math.min(1.05,lookPivot.rotation.x-y*2.25*delta));
    }
   }
  }
