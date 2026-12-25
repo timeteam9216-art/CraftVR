@@ -274,7 +274,8 @@ villagerPart(.22,.72,.25,0x80634a,-.42,1.04,.05);
 villagerPart(.22,.72,.25,0x80634a,.42,1.04,.05);
 villagerPart(.72,.2,.28,0x9a7658,0,1.18,.28);
 villagerPart(.58,.18,.3,0x9a7658,0,1.0,.3);
-villager.position.set(0,0,5.5);
+villager.position.set(0,.5,8.5); // Lift onto the grass and bring the NPC closer to the spawn camera.
+villager.scale.setScalar(1.2);
 lobby.add(villager);
 
 let inLobby=true;
