@@ -75,7 +75,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fc8ee);
 scene.fog = new THREE.Fog(0x8fc8ee, 38, 105);
 const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 100);
-const rig = new THREE.Group(); rig.position.set(0,0,8);
+const rig = new THREE.Group(); rig.position.set(0,0,0);
 const lookPivot = new THREE.Group(); lookPivot.position.set(0,1.65,0);
 lookPivot.add(camera); rig.add(lookPivot); scene.add(rig);
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -208,7 +208,9 @@ let selectedColor = inventoryColors[0];
 const blocks = [];
 let undoneBlock=null; let isNight=false; let gridVisible=true;
 const colorNames=["Grass","Wood","Stone","Blue","Sand","Brick"];
-const SAVE_KEY = 'craftvr-world-v3-clean';
+const SAVE_KEY = 'craftvr-world-v4-flat-empty';
+// Start this reset with a genuinely empty save, removing the previous saved world.
+try{localStorage.removeItem('craftvr-world-v3-clean');}catch(err){}
 let worldReady = false;
 function saveWorld(){
  if(!worldReady) return;
@@ -229,26 +231,37 @@ function tree(x,z){
  for(let y=1;y<4;y++) addBlock(x,y,z,blockMats.wood);
  for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) for(let y=3;y<=4;y++) if(Math.abs(dx)+Math.abs(dz)<3)addBlock(x+dx,y,z+dz,0x347e3c);
 }
-// New superflat creative world: one perfectly level grass surface with dirt and stone underneath.
+// Completely empty superflat world: a level grass surface with dirt and stone beneath it.
 const lobby=new THREE.Group();scene.add(lobby);
-ground.visible=false;grid.visible=false;
+ground.visible=false;grid.visible=false;gridVisible=false;
 function voxel(x,y,z,color,material=null){
  const m=new THREE.Mesh(blockGeo,material||materialsForBlock(color));
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
 }
 const grassFaces=materialsForBlock(0x66a84f);
-const dirtFaces=[makePixelTexture("dirt","right"),makePixelTexture("dirt","left"),makePixelTexture("dirt","top"),makePixelTexture("dirt","bottom"),makePixelTexture("dirt","left"),makePixelTexture("dirt","right")].map(map=>new THREE.MeshStandardMaterial({map,roughness:1}));
+const dirtFaces=["right","left","top","bottom","left","right"].map(face=>new THREE.MeshStandardMaterial({map:makePixelTexture("dirt",face),roughness:1}));
 const stoneFaces=materialsForBlock(0x929ba3);
-// A wide, level 31-by-31 block world. No hills, trees, buildings, water, or decorations.
-for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){
- voxel(x,0,z,0x66a84f,grassFaces);
- voxel(x,-1,z,0x8b5a35,dirtFaces);
- voxel(x,-2,z,0x929ba3,stoneFaces);
+// A broad, perfectly level 101-by-101 block surface. No hills, trees, buildings,
+// villagers, paths, farms, clouds, sun decorations, or pre-placed structures.
+const flatSize=101,flatHalf=Math.floor(flatSize/2);
+const dummyBlock=new THREE.Object3D();
+function makeFlatLayer(y,material){
+ const layer=new THREE.InstancedMesh(blockGeo,material,flatSize*flatSize);
+ let n=0;
+ for(let x=-flatHalf;x<=flatHalf;x++)for(let z=-flatHalf;z<=flatHalf;z++){
+  dummyBlock.position.set(x,y,z);
+  dummyBlock.updateMatrix();
+  layer.setMatrixAt(n++,dummyBlock.matrix);
+ }
+ layer.instanceMatrix.needsUpdate=true;
+ layer.castShadow=false;
+ layer.receiveShadow=false;
+ lobby.add(layer);
+ return layer;
 }
-const cloudMat=new THREE.MeshBasicMaterial({color:0xf4f6f2});
-function cloud(x,y,z){for(const [dx,dy,dz,sx,sy,sz] of [[0,0,0,4,1,2],[2,.4,0,3,1,2],[-2,.3,0,2,1,2]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),cloudMat);m.position.set(x+dx,y+dy,z+dz);lobby.add(m);}}
-cloud(-12,12,-15);cloud(3,14,-19);cloud(15,11,-11);
-const sunBlock=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.8),new THREE.MeshBasicMaterial({color:0xffe59a}));sunBlock.position.set(-20,19,-30);lobby.add(sunBlock);
+makeFlatLayer(0,grassFaces);
+makeFlatLayer(-1,dirtFaces);
+makeFlatLayer(-2,stoneFaces);
 // Clean QuestCraft-inspired superflat spawn: keep only the grass, dirt and stone world,
  // plus the block-shaped sky details. All village buildings, paths, farms and NPCs are removed.
 
@@ -257,13 +270,13 @@ blocks.forEach(block=>block.visible=false);
 document.querySelector('#worldToggle').addEventListener('click',()=>{
  inLobby=!inLobby;lobby.visible=inLobby;blocks.forEach(block=>block.visible=!inLobby);
  ground.visible=!inLobby;grid.visible=!inLobby;inventoryBar.visible=!inLobby;
- document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO NEW WORLD';
- document.querySelector('#hud small').textContent=inLobby?'QUESTCRAFT-STYLE SUPERFLAT':'CREATIVE BUILD MODE';
- status.textContent=inLobby?'Welcome to your clean superflat world.':'Creative build mode active.';
+ document.querySelector('#worldToggle').textContent=inLobby?'ENTER BUILD MODE':'RETURN TO FLAT WORLD';
+ document.querySelector('#hud small').textContent=inLobby?'EMPTY SUPERFLAT WORLD':'CREATIVE BUILD MODE';
+ status.textContent=inLobby?'Welcome to your empty flat world.':'Creative build mode active.';
  document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
  document.querySelector('#crosshair').style.display=inLobby?'none':'block';
 });
-document.querySelector('#hud small').textContent='FLAT CREATIVE WORLD';
+document.querySelector('#hud small').textContent='EMPTY SUPERFLAT WORLD';
 document.querySelector('#mcbar').style.display='none';
 document.querySelector('#crosshair').style.display='none';
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
@@ -392,7 +405,7 @@ document.querySelector('#vr').addEventListener('click',async()=>{
  }catch(err){status.textContent='VR could not start: '+err.message;}
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-status.textContent='Clean world ready. Pixel blocks loaded! A/X changes blocks; 1–6 selects colors.';updateSelected();updateStats();
+status.textContent='Empty flat world ready. No structures or saved blocks. A/X changes blocks; 1–6 selects colors.';updateSelected();updateStats();
 addEventListener('pagehide',saveWorld);
 </script>
 </body>
