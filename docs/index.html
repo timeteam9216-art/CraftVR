@@ -249,6 +249,34 @@ const cloudMat=new THREE.MeshBasicMaterial({color:0xf4f6f2});
 function cloud(x,y,z){for(const [dx,dy,dz,sx,sy,sz] of [[0,0,0,4,1,2],[2,.4,0,3,1,2],[-2,.3,0,2,1,2]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),cloudMat);m.position.set(x+dx,y+dy,z+dz);lobby.add(m);}}
 cloud(-12,12,-15);cloud(3,14,-19);cloud(15,11,-11);
 const sunBlock=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.8),new THREE.MeshBasicMaterial({color:0xffe59a}));sunBlock.position.set(-20,19,-30);lobby.add(sunBlock);
+// Plains-style villager NPC: block head, long nose, green eyes, folded arms and brown robe.
+const villager=new THREE.Group();
+function villagerPart(w,h,d,color,x,y,z){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:1}));
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;villager.add(mesh);return mesh;
+}
+// Feet and robe
+villagerPart(.28,.42,.34,0x49352b,-.19,.22,0);
+villagerPart(.28,.42,.34,0x49352b,.19,.22,0);
+villagerPart(.72,.92,.42,0x80634a,0,.91,0);
+// Head, ears and nose (villager faces toward the player at positive Z)
+villagerPart(.78,.78,.72,0xb88b62,0,1.78,0);
+villagerPart(.14,.22,.16,0xb88b62,-.43,1.78,0);
+villagerPart(.14,.22,.16,0xb88b62,.43,1.78,0);
+villagerPart(.18,.3,.22,0x9b6c4b,0,1.7,.45);
+// Brows and eyes
+villagerPart(.22,.07,.035,0x49352b,-.2,2.02,.37);
+villagerPart(.22,.07,.035,0x49352b,.2,2.02,.37);
+villagerPart(.09,.09,.035,0x4d9a43,-.2,1.94,.39);
+villagerPart(.09,.09,.035,0x4d9a43,.2,1.94,.39);
+// Folded arms across the front of the robe
+villagerPart(.22,.72,.25,0x80634a,-.42,1.04,.05);
+villagerPart(.22,.72,.25,0x80634a,.42,1.04,.05);
+villagerPart(.72,.2,.28,0x9a7658,0,1.18,.28);
+villagerPart(.58,.18,.3,0x9a7658,0,1.0,.3);
+villager.position.set(0,0,5.5);
+lobby.add(villager);
+
 let inLobby=true;
 blocks.forEach(block=>block.visible=false);
 document.querySelector('#worldToggle').addEventListener('click',()=>{
