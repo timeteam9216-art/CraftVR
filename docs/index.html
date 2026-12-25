@@ -75,7 +75,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fc8ee);
 scene.fog = new THREE.Fog(0x8fc8ee, 38, 105);
 const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 100);
-const rig = new THREE.Group(); rig.position.set(0,0,12);
+const rig = new THREE.Group(); rig.position.set(0,0,8);
 const lookPivot = new THREE.Group(); lookPivot.position.set(0,1.65,0);
 lookPivot.add(camera); rig.add(lookPivot); scene.add(rig);
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -208,7 +208,7 @@ let selectedColor = inventoryColors[0];
 const blocks = [];
 let undoneBlock=null; let isNight=false; let gridVisible=true;
 const colorNames=["Grass","Wood","Stone","Blue","Sand","Brick"];
-const SAVE_KEY = 'craftvr-world-v2';
+const SAVE_KEY = 'craftvr-world-v3-clean';
 let worldReady = false;
 function saveWorld(){
  if(!worldReady) return;
@@ -249,94 +249,8 @@ const cloudMat=new THREE.MeshBasicMaterial({color:0xf4f6f2});
 function cloud(x,y,z){for(const [dx,dy,dz,sx,sy,sz] of [[0,0,0,4,1,2],[2,.4,0,3,1,2],[-2,.3,0,2,1,2]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),cloudMat);m.position.set(x+dx,y+dy,z+dz);lobby.add(m);}}
 cloud(-12,12,-15);cloud(3,14,-19);cloud(15,11,-11);
 const sunBlock=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.8),new THREE.MeshBasicMaterial({color:0xffe59a}));sunBlock.position.set(-20,19,-30);lobby.add(sunBlock);
-// Plains-style villager NPC: block head, long nose, green eyes, folded arms and brown robe.
-const villager=new THREE.Group();
-function villagerPart(w,h,d,color,x,y,z){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:1}));
- mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;villager.add(mesh);return mesh;
-}
-// Feet and robe
-villagerPart(.28,.42,.34,0x49352b,-.19,.22,0);
-villagerPart(.28,.42,.34,0x49352b,.19,.22,0);
-villagerPart(.72,.92,.42,0x80634a,0,.91,0);
-// Head, ears and nose (villager faces toward the player at positive Z)
-villagerPart(.78,.78,.72,0xb88b62,0,1.78,0);
-villagerPart(.14,.22,.16,0xb88b62,-.43,1.78,0);
-villagerPart(.14,.22,.16,0xb88b62,.43,1.78,0);
-villagerPart(.18,.3,.22,0x9b6c4b,0,1.7,.45);
-// Brows and eyes
-villagerPart(.22,.07,.035,0x49352b,-.2,2.02,.37);
-villagerPart(.22,.07,.035,0x49352b,.2,2.02,.37);
-villagerPart(.09,.09,.035,0x4d9a43,-.2,1.94,.39);
-villagerPart(.09,.09,.035,0x4d9a43,.2,1.94,.39);
-// Folded arms across the front of the robe
-villagerPart(.22,.72,.25,0x80634a,-.42,1.04,.05);
-villagerPart(.22,.72,.25,0x80634a,.42,1.04,.05);
-villagerPart(.72,.2,.28,0x9a7658,0,1.18,.28);
-villagerPart(.58,.18,.3,0x9a7658,0,1.0,.3);
-villager.position.set(0,.5,8.5); // Lift onto the grass and bring the NPC closer to the spawn camera.
-villager.scale.setScalar(1.2);
-lobby.add(villager);
-
-// Build a small block-style village around the spawn point.
-function villageTile(x,z,color=0xd9c27a){
- const tile=new THREE.Mesh(new THREE.BoxGeometry(1,.055,1),materialsForBlock(color));
- tile.position.set(x,.525,z);tile.receiveShadow=true;lobby.add(tile);
-}
-for(let z=-11;z<=13;z++) villageTile(0,z);
-for(let x=-8;x<=8;x++) villageTile(x,0);
-// Four oak-and-stone cottages with peaked block roofs.
-function villageHouse(cx,cz){
- for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){
-  voxel(cx+x,1,cz+z,0x929ba3);
-  if(x===-2||x===2||z===-2||z===2){
-   for(let y=2;y<=3;y++){
-    const front=z===2;
-    const doorway=front&&x===0&&y<=2;
-    const window=(Math.abs(x)===2&&z===0&&y===2)||(front&&Math.abs(x)===1&&y===2);
-    if(doorway)continue;
-    if(window){
-     const pane=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.08),new THREE.MeshStandardMaterial({color:0x76b9dc,roughness:.25}));
-     pane.position.set(cx+x,y,cz+z);lobby.add(pane);
-    }else voxel(cx+x,y,cz+z,0x8b5a35);
-   }
-  }
- }
- // Dark doorway and simple wooden door panel.
- const door=new THREE.Mesh(new THREE.BoxGeometry(.82,1.85,.09),new THREE.MeshStandardMaterial({color:0x654329,roughness:1}));
- door.position.set(cx,1.43,cz+2.48);lobby.add(door);
- // A stepped red-brown roof with a raised ridge.
- for(let dx=-2;dx<=2;dx++){
-  const roofY=4+(2-Math.abs(dx));
-  for(let z=-3;z<=3;z++)voxel(cx+dx,roofY,cz+z,0xa64f3c);
- }
- // Chimney.
- voxel(cx+1,5,cz-1,0x929ba3);
-}
-villageHouse(-7,-5);villageHouse(7,-5);
-villageHouse(-7,6);villageHouse(7,6);
-// A small village well beside the main path.
-for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){
- if(Math.abs(x)===1||Math.abs(z)===1)voxel(3+x,1,1+z,0x929ba3);
-}
-const wellWater=new THREE.Mesh(new THREE.BoxGeometry(1,.08,1),new THREE.MeshStandardMaterial({color:0x347eae,roughness:.3}));
-wellWater.position.set(3,.62,1);lobby.add(wellWater);
-for(const x of [2,4])for(const z of [0,2])voxel(x,3,z,0x8b5a35);
-for(let x=2;x<=4;x++)for(let z=0;z<=2;z++)voxel(x,4,z,0xa64f3c);
-// A compact farm at the far end of the village, with crop rows and irrigation.
-for(let x=-3;x<=3;x++)for(let z=-13;z<=-9;z++){
- const soil=new THREE.Mesh(new THREE.BoxGeometry(1,.06,1),new THREE.MeshStandardMaterial({color:0x65452e,roughness:1}));
- soil.position.set(x,.53,z);lobby.add(soil);
- if(x===0){const water=new THREE.Mesh(new THREE.BoxGeometry(.8,.07,.8),new THREE.MeshStandardMaterial({color:0x347eae,roughness:.3}));water.position.set(x,.59,z);lobby.add(water);}
- else if((x+z)%2===0){
-  const crop=new THREE.Mesh(new THREE.BoxGeometry(.18,.65,.18),new THREE.MeshStandardMaterial({color:0x6b9b38,roughness:1}));
-  crop.position.set(x,.88,z);lobby.add(crop);
- }
-}
-// A few more villagers around the village square.
-for(const [x,z] of [[-3,3],[4,-3],[-4,-6],[3,8]]){
- const npc=villager.clone();npc.position.set(x,.5,z);lobby.add(npc);
-}
+// Clean QuestCraft-inspired superflat spawn: keep only the grass, dirt and stone world,
+ // plus the block-shaped sky details. All village buildings, paths, farms and NPCs are removed.
 
 let inLobby=true;
 blocks.forEach(block=>block.visible=false);
@@ -344,8 +258,8 @@ document.querySelector('#worldToggle').addEventListener('click',()=>{
  inLobby=!inLobby;lobby.visible=inLobby;blocks.forEach(block=>block.visible=!inLobby);
  ground.visible=!inLobby;grid.visible=!inLobby;inventoryBar.visible=!inLobby;
  document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO NEW WORLD';
- document.querySelector('#hud small').textContent=inLobby?'FLAT CREATIVE WORLD':'CREATIVE BUILD MODE';
- status.textContent=inLobby?'Welcome to your flat creative world.':'Creative build mode active.';
+ document.querySelector('#hud small').textContent=inLobby?'QUESTCRAFT-STYLE SUPERFLAT':'CREATIVE BUILD MODE';
+ status.textContent=inLobby?'Welcome to your clean superflat world.':'Creative build mode active.';
  document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
  document.querySelector('#crosshair').style.display=inLobby?'none':'block';
 });
@@ -478,7 +392,7 @@ document.querySelector('#vr').addEventListener('click',async()=>{
  }catch(err){status.textContent='VR could not start: '+err.message;}
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-status.textContent='World ready. Pixel textures loaded! A/X changes blocks; 1–6 selects colors.';updateSelected();updateStats();
+status.textContent='Clean world ready. Pixel blocks loaded! A/X changes blocks; 1–6 selects colors.';updateSelected();updateStats();
 addEventListener('pagehide',saveWorld);
 </script>
 </body>
