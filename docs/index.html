@@ -105,35 +105,35 @@ function makePixelTexture(kind,face="side"){
  const seeded=(n)=>{let v=(n*9301+49297)%233280;return()=>{v=(v*9301+49297)%233280;return v/233280;};};
  const rand=seeded(kind.length*37+(face==="top"?9:face==="bottom"?17:3));
  if(kind==="grass"){
-  // Original pixel-art recreation of the classic Minecraft grass block:
-  // mottled green top, grassy fringe over dirt sides, and dirt underside.
-  const dirt=["#76502f","#805735","#875d38","#6d482b","#916640","#795331"];
-  const greens=["#5b963c","#609c40","#68a744","#70ae49","#55913a","#78b64e","#4f8735"];
+  // Minecraft-style grass block: mottled green top, crisp grass cap and earthy dirt sides.
+  const dirt=["#866044","#795333","#8b6240","#76502f","#916744","#805735","#6f4b2d","#9a704a"];
+  const green=["#5f9f3b","#65a83f","#6aaa43","#70b247","#579638","#76b94d","#4f8d32","#68a744"];
   if(face==="bottom"){
    for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(dirt[Math.floor(rand()*dirt.length)],x,y);
-   for(let i=0;i<22;i++)fill("#9a7048",Math.floor(rand()*16),Math.floor(rand()*16));
+   for(let i=0;i<18;i++)fill("#a07850",Math.floor(rand()*16),Math.floor(rand()*16));
   }else if(face==="top"){
    for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-    let shade=greens[Math.floor(rand()*greens.length)];
-    if(rand()>.82)shade=greens[Math.floor(rand()*greens.length)];
+    let shade=green[Math.floor(rand()*green.length)];
+    if(rand()>.91)shade=green[Math.floor(rand()*green.length)];
     fill(shade,x,y);
    }
-   // Small, irregular clusters give the surface the familiar pixelated grass variation.
-   for(let i=0;i<28;i++){
-    const x=Math.floor(rand()*15),y=Math.floor(rand()*15);
-    fill(greens[Math.floor(rand()*greens.length)],x,y,1+Math.floor(rand()*2),1+Math.floor(rand()*2));
+   // Small, uneven patches keep the top looking like the familiar grass tile.
+   for(let i=0;i<34;i++){
+    const x=Math.floor(rand()*16),y=Math.floor(rand()*16);
+    fill(green[Math.floor(rand()*green.length)],x,y,1+(rand()>.72?1:0),1+(rand()>.78?1:0));
    }
   }else{
+   // Dirt pixels first, then the green turf lip across the top edge.
    for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(dirt[Math.floor(rand()*dirt.length)],x,y);
-   // Green turf cap with a jagged one-pixel fringe along the dirt.
-   for(let y=0;y<3;y++)for(let x=0;x<16;x++)fill(greens[Math.floor(rand()*greens.length)],x,y);
+   for(let y=0;y<3;y++)for(let x=0;x<16;x++)fill(green[Math.floor(rand()*green.length)],x,y);
+   // Jagged lower edge of the grass cap, with occasional hanging blades.
    for(let x=0;x<16;x++){
-    const fringe=2+Math.floor(rand()*3);
-    for(let y=3;y<fringe;y++)fill(greens[Math.floor(rand()*greens.length)],x,y);
+    const drop=2+Math.floor(rand()*3);
+    for(let y=3;y<drop;y++)fill(green[Math.floor(rand()*green.length)],x,y);
    }
-   for(let i=0;i<18;i++){
-    const x=Math.floor(rand()*16),y=5+Math.floor(rand()*11);
-    fill(dirt[Math.floor(rand()*dirt.length)],x,y);
+   for(let i=0;i<12;i++){
+    const x=Math.floor(rand()*16),y=5+Math.floor(rand()*4);
+    fill(green[Math.floor(rand()*green.length)],x,y);
    }
   }
  }else if(kind==="dirt"){
@@ -237,7 +237,7 @@ function voxel(x,y,z,color,material=null){
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
 }
 const grassFaces=materialsForBlock(0x66a84f);
-const dirtFaces=materialsForBlock(0x8b5a35);
+const dirtFaces=[makePixelTexture("dirt","right"),makePixelTexture("dirt","left"),makePixelTexture("dirt","top"),makePixelTexture("dirt","bottom"),makePixelTexture("dirt","left"),makePixelTexture("dirt","right")].map(map=>new THREE.MeshStandardMaterial({map,roughness:1}));
 const stoneFaces=materialsForBlock(0x929ba3);
 // A wide, level 31-by-31 block world. No hills, trees, buildings, water, or decorations.
 for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){
