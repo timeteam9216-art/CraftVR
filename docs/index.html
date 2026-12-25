@@ -76,7 +76,9 @@ scene.background = new THREE.Color(0x8fc8ee);
 scene.fog = new THREE.Fog(0x8fc8ee, 38, 105);
 const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 100);
 const rig = new THREE.Group(); rig.position.set(0,0,0);
-const lookPivot = new THREE.Group(); lookPivot.position.set(0,1.65,0);
+// Desktop needs a simulated eye height; Quest local-floor tracking already provides headset height.
+const DESKTOP_EYE_HEIGHT=1.65;
+const lookPivot = new THREE.Group(); lookPivot.position.set(0,DESKTOP_EYE_HEIGHT,0);
 lookPivot.add(camera); rig.add(lookPivot); scene.add(rig);
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.setSize(innerWidth,innerHeight);
@@ -259,9 +261,10 @@ function makeFlatLayer(y,material){
  lobby.add(layer);
  return layer;
 }
-makeFlatLayer(0,grassFaces);
-makeFlatLayer(-1,dirtFaces);
-makeFlatLayer(-2,stoneFaces);
+// The top of the grass blocks sits exactly at y=0, matching the local-floor tracking origin.
+makeFlatLayer(-0.5,grassFaces);
+makeFlatLayer(-1.5,dirtFaces);
+makeFlatLayer(-2.5,stoneFaces);
 // Clean QuestCraft-inspired superflat spawn: keep only the grass, dirt and stone world,
  // plus the block-shaped sky details. All village buildings, paths, farms and NPCs are removed.
 
@@ -345,7 +348,8 @@ function animate(){
  const delta=Math.min(renderer.getDelta?.()||.016,.05);
  for(const source of renderer.xr.getSession()?.inputSources||[]){if(!source.gamepad)continue;const buttons=source.gamepad.buttons;const prev=previousButtons.get(source)||[];const pressed=buttons[4]?.pressed||false;if(pressed&&!prev[4])cycleColor(source.handedness==="left"?-1:1);previousButtons.set(source,buttons.map(b=>b.pressed));}
  const moveForward=new THREE.Vector3();camera.getWorldDirection(moveForward);moveForward.y=0;moveForward.normalize();
- const moveRight=new THREE.Vector3().crossVectors(moveForward,new THREE.Vector3(0,1,0)).negate();
+ // Positive X must move to the player's right (not left).
+ const moveRight=new THREE.Vector3().crossVectors(moveForward,new THREE.Vector3(0,1,0));
  if(!renderer.xr.isPresenting){
   const speed=delta*5;
   if(keys.w||keys.arrowup)rig.position.addScaledVector(moveForward,speed);
@@ -373,9 +377,8 @@ function animate(){
    }
    if(source.handedness==="left"&&(Math.abs(stickX)>dead||Math.abs(stickY)>dead)){
     const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
-    // Left stick: comfortable continuous turning and a wider up/down look range.
-    rig.rotation.y-=x*2.8*delta;
-    lookPivot.rotation.x=Math.max(-1.05,Math.min(1.05,lookPivot.rotation.x-y*2.25*delta));
+    // Left stick turns smoothly. Look up/down is handled by natural Quest headset tracking.
+    rig.rotation.y-=x*2.4*delta;
    }
   }
  }
@@ -398,11 +401,22 @@ document.querySelector('#vr').addEventListener('click',async()=>{
   if(!navigator.xr){status.textContent='WebXR is not available in this browser. Open this page in Meta Quest Browser.';return;}
   const supported=await navigator.xr.isSessionSupported('immersive-vr');
   if(!supported){status.textContent='This browser does not report immersive VR support.';return;}
+  // Remove the desktop eye-height offset before WebXR takes over the camera.
+  // The local-floor reference space already puts the headset at its tracked physical height.
+  lookPivot.position.y=0;
+  lookPivot.rotation.x=0;
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
   await renderer.xr.setSession(session);
-  status.textContent='VR connected. Left trigger breaks; right trigger builds. Right stick moves; left stick turns and looks up/down.';
-  session.addEventListener('end',()=>status.textContent='VR session ended. Your world is saved on this device.');
- }catch(err){status.textContent='VR could not start: '+err.message;}
+  status.textContent='VR connected. Headset controls looking; right stick moves; left stick turns. Left trigger breaks; right trigger builds.';
+  session.addEventListener('end',()=>{
+   lookPivot.position.y=DESKTOP_EYE_HEIGHT;
+   lookPivot.rotation.x=0;
+   status.textContent='VR session ended. Your world is saved on this device.';
+  });
+ }catch(err){
+  lookPivot.position.y=DESKTOP_EYE_HEIGHT;
+  status.textContent='VR could not start: '+err.message;
+ }
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 status.textContent='Empty flat world ready. No structures or saved blocks. A/X changes blocks; 1–6 selects colors.';updateSelected();updateStats();
