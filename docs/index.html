@@ -118,6 +118,17 @@ function makePixelTexture(kind,face="side"){
   const p=["#684326","#75502e","#805a35","#8c633b","#5c3c25","#986d42"];
   fill("#79502f",0,0,16,16);for(let y=0;y<16;y+=2)for(let x=0;x<16;x+=2)if(rand()>.16)fill(p[Math.floor(rand()*p.length)],x,y,2,2);
   for(let i=0;i<18;i++)fill("#a17649",Math.floor(rand()*16),Math.floor(rand()*16));
+ }else if(kind==="oak_planks"){
+  // Warm oak plank texture: clear horizontal board seams and subtle pixel grain.
+  const base=["#9a693b","#a87543","#b9824a","#c28b50","#8d6037","#ad7945"];
+  fill("#a87543",0,0,16,16);
+  for(let y=0;y<16;y+=4){
+   fill("#684528",0,y,16,1);
+   const tone=base[Math.floor(rand()*base.length)];
+   fill(tone,0,y+1,16,3);
+   for(let i=0;i<5;i++)fill(i%2?"#d09a5b":"#875a33",Math.floor(rand()*16),y+1+Math.floor(rand()*3),1,1);
+  }
+  for(let y=0;y<16;y+=8)fill("#d19a5a",Math.floor(rand()*5),y+2,3,1);
  }else if(kind==="wood"){
   if(face==="top"||face==="bottom"){
    fill("#a87949",0,0,16,16);
@@ -212,7 +223,11 @@ function lobbyCylinder(x,y,z,rTop,rBottom,h,color,segments=8,material=null){
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
 }
 // Reuse the same crisp pixel textures as the build blocks throughout the lobby.
-const lobbyStone=materialsForBlock(0x929ba3)[0];
+const oakPlankMat=new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1});
+const oakPlankTop=new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","top"),roughness:1});
+const oakPlankMaterials=[oakPlankMat,oakPlankMat,oakPlankTop,oakPlankTop,oakPlankMat,oakPlankMat];
+// The QuestCraft-inspired lobby uses oak planks wherever the old cobblestone appeared.
+const lobbyStone=oakPlankMat;
 const lobbyWood=materialsForBlock(0x8b5a35)[0];
 const lobbyGrass=materialsForBlock(0x66a84f)[2];
 const lobbySand=materialsForBlock(0xd9c27a)[0];
@@ -232,7 +247,7 @@ for(let y=2;y<16;y+=5){waterCtx.fillStyle="#58a9d4";waterCtx.fillRect(0,y,16,1);
 const waterTexture=new THREE.CanvasTexture(waterCanvas);waterTexture.magFilter=THREE.NearestFilter;waterTexture.colorSpace=THREE.SRGBColorSpace;
 const lobbyWater=new THREE.MeshStandardMaterial({map:waterTexture,roughness:.28,metalness:.04});
 // Reference stone showcase block placed directly in front of the lobby spawn.
-const showcaseStone=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),materialsForBlock(0x929ba3));
+const showcaseStone=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),oakPlankMaterials);
 showcaseStone.position.set(0,.76,8.5);
 showcaseStone.castShadow=true;showcaseStone.receiveShadow=true;
 showcaseStone.userData.lobbyShowcase=true;lobby.add(showcaseStone);
@@ -246,7 +261,7 @@ function voxelCloud(x,y,z,scale=1){
  }
 }
 // Broad stone plaza and raised central garden.
-const plazaFaces=materialsForBlock(0x929ba3);
+const plazaFaces=oakPlankMaterials.map(m=>m.clone());
 plazaFaces.forEach((m,i)=>{m.map.wrapS=THREE.RepeatWrapping;m.map.wrapT=THREE.RepeatWrapping;m.map.repeat.set(i===2?12:5,i===2?12:4);m.map.needsUpdate=true;});
 lobbyBox(0,-.32,2,25,.5,26,0x777777,plazaFaces);
 lobbyBox(0,-.02,-3.5,13,.25,8,0x777777,plazaStone);
@@ -385,7 +400,7 @@ lobbyBox(-8,1.08,-7,.38,.22,.38,0x55d6c5,craftGlow);
 const poolLight=new THREE.PointLight(0x4bcfc5,.65,5);poolLight.position.set(-8,1.2,-7);lobby.add(poolLight);
 const welcomeCanvas=document.createElement('canvas');welcomeCanvas.width=512;welcomeCanvas.height=128;
 const welcomeCtx=welcomeCanvas.getContext('2d');welcomeCtx.fillStyle='#49301f';welcomeCtx.fillRect(0,0,512,128);welcomeCtx.strokeStyle='#d4a45f';welcomeCtx.lineWidth=8;welcomeCtx.strokeRect(5,5,502,118);
-welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.textAlign='center';welcomeCtx.fillText('CRAFTVR • CREATE • EXPLORE',256,80);
+welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.textAlign='center';welcomeCtx.fillText('QUESTCRAFT STYLE • CRAFTVR',256,80);
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
