@@ -191,7 +191,7 @@ let selectedColor = inventoryColors[0];
 const blocks = [];
 let undoneBlock=null; let isNight=false; let gridVisible=true;
 const colorNames=["Grass","Wood","Stone","Blue","Sand","Brick"];
-const SAVE_KEY = 'craftvr-world-v1';
+const SAVE_KEY = 'craftvr-world-v2';
 let worldReady = false;
 function saveWorld(){
  if(!worldReady) return;
@@ -212,203 +212,87 @@ function tree(x,z){
  for(let y=1;y<4;y++) addBlock(x,y,z,blockMats.wood);
  for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) for(let y=3;y<=4;y++) if(Math.abs(dx)+Math.abs(dz)<3)addBlock(x+dx,y,z+dz,0x347e3c);
 }
-for(let x=-5;x<=5;x++) for(let z=-5;z<=5;z++) if(Math.abs(x)>1||Math.abs(z)>1) addBlock(x,-.5,z,0x6eae4e);
-tree(-4,-3);tree(4,-4);tree(-5,4);
-for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++) if((x+z)%2===0) addBlock(x,0,z,0xc5a66a);
-
-// Outdoor Minecraft-inspired island spawn plaza, based on the user's reference image.
-const lobby = new THREE.Group();
-scene.add(lobby);
-function lobbyBox(x,y,z,w,h,d,color,material=null){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material||new THREE.MeshStandardMaterial({color,roughness:1}));
+// Completely new CraftVR world: voxel plains, a starter cabin, oak trees and a river.
+const lobby=new THREE.Group();scene.add(lobby);
+ground.visible=false;grid.visible=false;
+function voxel(x,y,z,color,material=null){
+ const m=new THREE.Mesh(blockGeo,material||materialsForBlock(color));
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
 }
-function lobbyCylinder(x,y,z,rTop,rBottom,h,color,segments=8,material=null){
- const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,h,segments),material||new THREE.MeshStandardMaterial({color,roughness:1}));
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lobby.add(m);return m;
-}
-// Reuse the same crisp pixel textures as the build blocks throughout the lobby.
-const oakPlankMat=new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1});
-const oakPlankTop=new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","top"),roughness:1});
-const oakPlankMaterials=[oakPlankMat,oakPlankMat,oakPlankTop,oakPlankTop,oakPlankMat,oakPlankMat];
-// The QuestCraft-inspired lobby uses oak planks wherever the old cobblestone appeared.
-const lobbyStone=oakPlankMat;
-const lobbyWood=materialsForBlock(0x8b5a35)[0];
-const lobbyGrass=materialsForBlock(0x66a84f)[2];
-const lobbySand=materialsForBlock(0xd9c27a)[0];
-function tiledLobbyMaterial(base,rx=6,ry=6){
- const mat=base.clone();mat.map=base.map.clone();mat.map.wrapS=THREE.RepeatWrapping;mat.map.wrapT=THREE.RepeatWrapping;mat.map.repeat.set(rx,ry);mat.map.needsUpdate=true;return mat;
-}
-const plazaStone=tiledLobbyMaterial(lobbyStone,12,12);
-const coastSand=tiledLobbyMaterial(lobbySand,8,12);
-const naturalGrass=tiledLobbyMaterial(lobbyGrass,12,12);
-const lobbyDirt= new THREE.MeshStandardMaterial({map:makePixelTexture("dirt","side"),roughness:1});
-const lobbyLeafTex=makePixelTexture("grass","top");
-const lobbyGreen=new THREE.MeshStandardMaterial({map:lobbyLeafTex,color:0x8bcf72,roughness:1});
-const lobbyFlower=new THREE.MeshStandardMaterial({color:0xe6a8c8,roughness:1});
-const waterCanvas=document.createElement("canvas");waterCanvas.width=16;waterCanvas.height=16;
-const waterCtx=waterCanvas.getContext("2d");waterCtx.fillStyle="#287fba";waterCtx.fillRect(0,0,16,16);
-for(let y=2;y<16;y+=5){waterCtx.fillStyle="#58a9d4";waterCtx.fillRect(0,y,16,1);}
-const waterTexture=new THREE.CanvasTexture(waterCanvas);waterTexture.magFilter=THREE.NearestFilter;waterTexture.colorSpace=THREE.SRGBColorSpace;
-const lobbyWater=new THREE.MeshStandardMaterial({map:waterTexture,roughness:.28,metalness:.04});
-// Reference stone showcase block placed directly in front of the lobby spawn.
-const showcaseStone=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),oakPlankMaterials);
-showcaseStone.position.set(0,.76,8.5);
-showcaseStone.castShadow=true;showcaseStone.receiveShadow=true;
-showcaseStone.userData.lobbyShowcase=true;lobby.add(showcaseStone);
-// Voxel clouds and a bright sun give the island a fuller Minecraft-style sky.
-function voxelCloud(x,y,z,scale=1){
- const cloudMat=new THREE.MeshStandardMaterial({color:0xf2f5f2,roughness:1});
- const pieces=[[-1,0,0,2.8,1,1.5],[.8,.15,0,2.4,1.2,1.7],[-.1,.55,0,1.8,.9,1.5],[1.8,-.05,.1,1.4,.8,1.3]];
- for(const [dx,dy,dz,w,h,d] of pieces){
-  const part=new THREE.Mesh(new THREE.BoxGeometry(w*scale,h*scale,d*scale),cloudMat);
-  part.position.set(x+dx*scale,y+dy*scale,z+dz*scale);part.castShadow=false;part.receiveShadow=false;lobby.add(part);
+const grassFaces=materialsForBlock(0x66a84f);
+const dirtFaces=materialsForBlock(0x8b5a35);
+const stoneFaces=materialsForBlock(0x929ba3);
+const oakFaces=[new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","top"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","top"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1})];
+const leafMat=new THREE.MeshStandardMaterial({map:makePixelTexture("grass","top"),color:0x76ad45,roughness:1});
+const waterMat=new THREE.MeshStandardMaterial({color:0x368fc4,roughness:.35,metalness:.05});
+const flowerMats=[0xe45b5b,0xf1d44d,0xd58be8,0xffffff].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+function layer(x,y,z,w,d,color,mat){for(let ix=0;ix<w;ix++)for(let iz=0;iz<d;iz++)voxel(x+ix,y,z+iz,color,mat);}
+function tree(x,z,size=1){
+ for(let y=0;y<4*size;y++)voxel(x,Math.floor(y),z,0x8b5a35,oakFaces);
+ for(let dy=0;dy<3;dy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){
+  if(Math.abs(dx)+Math.abs(dz)<4 && !(dy===0&&Math.abs(dx)+Math.abs(dz)>2))voxel(x+dx,3+dy,z+dz,0x347e3c,leafMat);
  }
+ voxel(x,6,z,0x347e3c,leafMat);
 }
-// Broad stone plaza and raised central garden.
-const plazaFaces=oakPlankMaterials.map(m=>m.clone());
-plazaFaces.forEach((m,i)=>{m.map.wrapS=THREE.RepeatWrapping;m.map.wrapT=THREE.RepeatWrapping;m.map.repeat.set(i===2?12:5,i===2?12:4);m.map.needsUpdate=true;});
-lobbyBox(0,-.32,2,25,.5,26,0x777777,plazaFaces);
-lobbyBox(0,-.02,-3.5,13,.25,8,0x777777,plazaStone);
-for(let x=-12;x<=12;x+=2)lobbyBox(x,-.02,15,.12,.25,.7,0x777777,lobbyStone);
-// Main island edge, sandy coast and blue water beyond the plaza.
-const sea=new THREE.Mesh(new THREE.PlaneGeometry(100,100),lobbyWater);sea.rotation.x=-Math.PI/2;sea.position.set(17,-.85,1);lobby.add(sea);
-lobbyBox(12,-.38,1,7,.7,27,0xd9c27a,coastSand);
-lobbyBox(-13,-.42,1,5,.7,27,0x777777,plazaStone);
-lobbyBox(0,-.55,-12,28,.8,5,0x777777,plazaStone);
-// Central pavilion: broad stepped stone base, stairs, lit doorway and tiered dark dome.
-lobbyBox(0,.25,-5,10,.55,8,0x777777,lobbyStone);
-lobbyBox(0,.58,-5,8.8,.28,6.8,0x777777,lobbyStone);
+// Broad block-built grassland with visible dirt layers around the edges.
+for(let x=-11;x<=11;x++)for(let z=-13;z<=13;z++){
+ voxel(x,-1,z,0x8b5a35,dirtFaces);
+ voxel(x,0,z,0x66a84f,grassFaces);
+ if(Math.abs(x)>8||Math.abs(z)>10)voxel(x,-2,z,0x8b5a35,dirtFaces);
+}
+// Gentle blocky hills at the far edges.
 for(let i=0;i<9;i++){
- const width=7.8-i*.38;
- lobbyBox(0,.12+i*.16,-.7-i*.47,width,.16,.48,0x777777,lobbyStone);
+ const x=-10+i*2,z=-12-(i%3);
+ for(let y=1;y<=2+(i%3);y++)for(let dx=0;dx<2;dx++)voxel(x+dx,y,z,0x66a84f,grassFaces);
 }
-lobbyBox(0,1.12,-5,7.4,.65,5.4,0x777777,lobbyStone);
-lobbyBox(-3.55,1.45,-5,.35,1.3,.35,0x8b5a35,lobbyWood);
-lobbyBox(3.55,1.45,-5,.35,1.3,.35,0x8b5a35,lobbyWood);
-lobbyBox(0,2.1,-7.45,7.5,.35,.35,0x8b5a35,lobbyWood);
-const doorway=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.5),new THREE.MeshStandardMaterial({color:0x18232b,roughness:1}));
-doorway.position.set(0,1.65,-2.27);lobby.add(doorway);
-const doorGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.75,2.15),new THREE.MeshBasicMaterial({color:0x32a9c8,transparent:true,opacity:.28}));
-doorGlow.position.set(0,1.65,-2.245);lobby.add(doorGlow);
-const doorLight=new THREE.PointLight(0xffb34f,1.2,6);doorLight.position.set(0,2,-3);lobby.add(doorLight);
-// Dome is built from stacked octagonal rings, like a giant block-built roof.
-for(let i=0;i<8;i++){
- const width=7.2-i*.78;
- // Square, stepped oak roof tiers replace the rounded tower roof for a voxel silhouette.
- lobbyBox(0,2.55+i*.34,-5,width,.38,width*.78,0x8b5a35,plazaStone);
+// Winding stone path from spawn to the little cabin.
+for(let i=0;i<12;i++){
+ const z=9-i*1.35,x=Math.round(Math.sin(i*.38)*2);
+ voxel(x,-.38,z,0x929ba3,stoneFaces);
+ if(i%2===0)voxel(x+1,-.38,z,0x929ba3,stoneFaces);
 }
-lobbyBox(0,5.45,-5,1.15,.5,1.15,0x8b5a35,plazaStone);
-// Symmetrical raised flower gardens, shrubs, and blocky trees.
-for(const side of [-1,1]){
- const gx=side*5.2;
- lobbyBox(gx,.12,-1.4,4.2,.35,5.2,0x777777,lobbyStone);
- lobbyBox(gx,.34,-1.4,3.75,.18,4.75,0x286d35,naturalGrass);
- for(let n=0;n<12;n++){
-  const px=gx+(n%4-1.5)*.82,pz=-3.1+Math.floor(n/4)*1.55;
-  lobbyBox(px,.58,pz,.42,.42,.42,n%3===0?0xe6a8c8:0xffd36b,lobbyFlower);
- }
- // Low flower beds keep the pavilion entrance visible.
- for(let n=0;n<5;n++){
-  const shrub=lobbyBox(gx+(n-2)*.58,.62,-1.1,.42,.42,.42,0x347e3c,lobbyGreen);
-  shrub.scale.y=.72;
- }
+// A small oak-plank starter cabin, with a square stepped roof.
+for(let x=-3;x<=1;x++)for(let z=-7;z<=-3;z++)voxel(x,1,z,0x8b5a35,oakFaces);
+for(let y=1;y<=3;y++)for(let x=-3;x<=1;x++)for(let z of [-7,-3])voxel(x,y,z,0x8b5a35,oakFaces);
+for(let y=1;y<=3;y++)for(let z=-6;z<=-4;z++)for(let x of [-3,1])voxel(x,y,z,0x8b5a35,oakFaces);
+for(let x=-2;x<=0;x++)for(let z=-6;z<=-4;z++)voxel(x,2,z,0x8b5a35,oakFaces);
+for(let y=0;y<4;y++)voxel(-1,y,-3,0x8b5a35,oakFaces);
+for(let step=0;step<3;step++){
+ const width=7-step*2;
+ for(let x=-3+step;x<=1-step;x++)for(let z=-7+step;z<=-3-step;z++)voxel(x,4+step,z,0x8b5a35,oakFaces);
 }
-// Benches along the plaza so players can hang out and take in the view.
-function lobbyBench(x,z){
- lobbyBox(x,.52,z,2.5,.22,.72,0x8b5a35,lobbyWood);
- lobbyBox(x,.95,z-.28,2.5,.72,.18,0x8b5a35,lobbyWood);
- for(const dx of [-.9,.9])lobbyBox(x+dx,.25,z,.18,.5,.18,0x555555,lobbyStone);
+// Windows and a dark doorway on the front wall.
+const glassMat=new THREE.MeshStandardMaterial({color:0x79c9e8,transparent:true,opacity:.78,roughness:.2});
+voxel(-2,2,-3,0x4f9fd1,glassMat);voxel(0,2,-3,0x4f9fd1,glassMat);
+const doorMat=new THREE.MeshStandardMaterial({color:0x50331f,roughness:1});
+voxel(-1,1,-2.98,0x8b5a35,doorMat);voxel(-1,2,-2.98,0x8b5a35,doorMat);
+// Oak trees and flower patches around the new spawn.
+tree(-7,-5);tree(6,-7);tree(-8,6);tree(8,5);tree(5,1);
+for(let i=0;i<34;i++){
+ const x=Math.floor(Math.sin(i*12.31)*9),z=Math.floor(Math.cos(i*8.17)*10);
+ if(Math.abs(x)>3||z>0)voxel(x,1,z,0xe6a8c8,flowerMats[i%flowerMats.length]);
 }
-lobbyBench(-8,4);lobbyBench(8,4);lobbyBench(-8,-3);lobbyBench(8,-3);
-// Tall lanterns around the seating and stairway.
-for(const x of [-9,9])for(const z of [-5,5]){
- lobbyBox(x,1.55,z,.22,3.1,.22,0x8b5a35,lobbyWood);
- lobbyBox(x,3.2,z,.48,.48,.48,0xffd36b,new THREE.MeshStandardMaterial({color:0xffd36b,emissive:0xffa52b,emissiveIntensity:1.25}));
- const lamp=new THREE.PointLight(0xffc46b,1.25,8);lamp.position.set(x,3,z);lobby.add(lamp);
-}
-// Distant floating green islands, cliffs and tree silhouettes across the water.
-for(let i=0;i<11;i++){
- const x=-25+i*5,z=-18-(i%3)*3;
- lobbyBox(x,-.2,z,4.8,.9,4.4,0x777777,lobbyStone);
- lobbyBox(x,-.02,z,4.5,.22,4.1,0x286d35,lobbyGrass);
- lobbyBox(x,.75,z,2.8,1.4,2.8,0x347e3c,lobbyGreen);
- lobbyBox(x,1.7,z,1.2,.8,1.2,0x8b5a35,lobbyWood);
- lobbyBox(x,2.55,z,3.2,1.25,3.2,0x286d35,lobbyGreen);
-}
-for(let i=0;i<8;i++){
- const x=18+(i%4)*3,z=-16+Math.floor(i/4)*9;
- lobbyBox(x,-.1,z,4,.8,4,0x777777,lobbyStone);
- lobbyBox(x,.45,z,3.8,.25,3.8,0x286d35,naturalGrass);
- lobbyBox(x,1.4,z,1.1,1.7,1.1,0x8b5a35,lobbyWood);
- lobbyBox(x,2.5,z,3,1.2,3,0x286d35,lobbyGreen);
-}
-// Several large, softly lit block clouds frame the skyline without blocking the pavilion.
-voxelCloud(-18,12,-18,1.35);voxelCloud(2,14,-24,1.55);voxelCloud(21,11,-14,1.25);
-voxelCloud(-24,10,5,1.1);voxelCloud(25,13,8,1.3);
-const skySun=new THREE.Mesh(new THREE.BoxGeometry(4.2,4.2,1.2),new THREE.MeshBasicMaterial({color:0xffe9a6}));
-skySun.position.set(-28,23,-45);lobby.add(skySun);
-// Richer natural detail: layered stone cliffs, grass ledges, shoreline rocks and a winding path.
-for(let i=0;i<13;i++){
- const side=i%2===0?-1:1;
- const x=side*(15+Math.sin(i*1.7)*4),z=-17+i*3.2;
- const h=2.5+(i%4)*.8,w=3.5+(i%3)*.8;
- lobbyBox(x,-.65+h/2,z,w,h,3.2,0x777777,lobbyStone);
- lobbyBox(x,-.65+h+.12,z,w+.25,.28,3.35,0x286d35,lobbyGrass);
-}
-for(let i=0;i<18;i++){
- const x=-10+(i%6)*4,z=8+Math.floor(i/6)*2.2;
- lobbyBox(x,.015,z,1.8,.12,.65,0x858b8e,lobbyStone);
-}
-for(let i=0;i<26;i++){
- const side=i%2===0?-1:1,x=side*(11+Math.random()*2),z=-9+Math.random()*21;
- lobbyCylinder(x,-.22,z,.18+Math.random()*.18,.28,.42,0x777777,6,lobbyStone);
-}
-// More natural tree crowns made from overlapping leaf cubes and visible trunks.
-for(const [tx,tz,scale] of [[-17,-15,.8],[17,-16,.8],[-19,3,.85],[19,8,.85],[-24,-10,.9],[24,-5,.9]]){
- lobbyBox(tx,.85*scale,tz,.42*scale,1.7*scale,.42*scale,0x8b5a35,lobbyWood);
- for(const [dx,dy,dz,size] of [[0,2.1,0,2.2],[-.8,1.8,0,1.5],[.8,1.8,0,1.5],[0,1.8,.8,1.5],[0,1.8,-.8,1.5],[0,2.9,0,1.45]]){
-  lobbyBox(tx+dx*scale,dy*scale,tz+dz*scale,size*scale,size*.85*scale,size*scale,0x286d35,lobbyGreen);
- }
-}
-// Clear open sky for an uncluttered QuestCraft-style horizon.
-// A distant block-built landmark silhouette across the valley.
-lobbyBox(0,2,-24,3,.8,1,0x929ba3,lobbyStone);
-lobbyBox(0,4,-24,.8,4,.8,0x929ba3,lobbyStone);
-lobbyBox(0,6.2,-24,1.8,.8,.8,0x929ba3,lobbyStone);
-// CraftVR identity pass: a cleaner spawn entrance and a subtle new block accent.
-// Keep the familiar island, pavilion, trees and core block textures intact.
-const craftTrim=new THREE.MeshStandardMaterial({color:0x347d70,roughness:.82});
-const craftGlow=new THREE.MeshStandardMaterial({color:0x55d6c5,emissive:0x168f83,emissiveIntensity:.7,roughness:.45});
-// A compact teal-and-stone gateway frames the spawn without changing the layout.
-for(const side of [-1,1]){
- lobbyBox(side*6.8,1.45,10.2,.75,3.1,.75,0x929ba3,lobbyStone);
- lobbyBox(side*6.8,1.55,9.78,.82,.24,.12,0x347d70,craftTrim);
- lobbyBox(side*6.8,2.75,10.2,.9,.22,.9,0x347d70,craftTrim);
- lobbyBox(side*6.8,3.35,10.2,.34,.85,.34,0x55d6c5,craftGlow);
-}
-lobbyBox(0,3.05,10.2,14.2,.42,.72,0x929ba3,lobbyStone);
-lobbyBox(0,3.31,10.2,11.8,.12,.76,0x347d70,craftTrim);
-// A short, tidy stepping-stone route guides players from spawn toward the pavilion.
-for(let i=0;i<7;i++){
- const z=8.2-i*1.35;
- lobbyBox(0,-.005,z,2.15,.12,.82,0x929ba3,lobbyStone);
- lobbyBox(-1.35,-.005,z,.38,.12,.82,0x347d70,craftTrim);
- lobbyBox(1.35,-.005,z,.38,.12,.82,0x347d70,craftTrim);
-}
-// Small water feature off the main path adds a landmark but leaves the spawn open.
-lobbyBox(-8,.02,-7,4.2,.22,4.2,0x929ba3,lobbyStone);
-lobbyBox(-8,.16,-7,3.7,.12,3.7,0x347d70,craftTrim);
-const craftPool=new THREE.Mesh(new THREE.BoxGeometry(3.35,.08,3.35),lobbyWater);
-craftPool.position.set(-8,.25,-7);craftPool.receiveShadow=true;lobby.add(craftPool);
-lobbyBox(-8,.62,-7,.72,.72,.72,0x929ba3,lobbyStone);
-lobbyBox(-8,1.08,-7,.38,.22,.38,0x55d6c5,craftGlow);
-const poolLight=new THREE.PointLight(0x4bcfc5,.65,5);poolLight.position.set(-8,1.2,-7);lobby.add(poolLight);
-const welcomeCanvas=document.createElement('canvas');welcomeCanvas.width=512;welcomeCanvas.height=128;
-const welcomeCtx=welcomeCanvas.getContext('2d');welcomeCtx.fillStyle='#49301f';welcomeCtx.fillRect(0,0,512,128);welcomeCtx.strokeStyle='#d4a45f';welcomeCtx.lineWidth=8;welcomeCtx.strokeRect(5,5,502,118);
-welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.textAlign='center';welcomeCtx.fillText('CRAFTVR • BLOCK WORLD',256,80);
-const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
-const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
+// A small square river pool along the right side.
+for(let x=7;x<=10;x++)for(let z=-3;z<=3;z++)voxel(x,.04,z,0x4f9fd1,waterMat);
+// Square clouds and square sun: no smooth fantasy shapes.
+const cloudMat=new THREE.MeshBasicMaterial({color:0xf4f6f2});
+function cloud(x,y,z){for(const [dx,dy,dz,sx,sy,sz] of [[0,0,0,4,1,2],[2,.4,0,3,1,2],[-2,.3,0,2,1,2]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),cloudMat);m.position.set(x+dx,y+dy,z+dz);lobby.add(m);}}
+cloud(-12,12,-15);cloud(3,14,-19);cloud(15,11,-11);
+const sunBlock=new THREE.Mesh(new THREE.BoxGeometry(3.5,3.5,.8),new THREE.MeshBasicMaterial({color:0xffe59a}));sunBlock.position.set(-20,19,-30);lobby.add(sunBlock);
+let inLobby=true;
+blocks.forEach(block=>block.visible=false);
+document.querySelector('#worldToggle').addEventListener('click',()=>{
+ inLobby=!inLobby;lobby.visible=inLobby;blocks.forEach(block=>block.visible=!inLobby);
+ ground.visible=!inLobby;grid.visible=!inLobby;inventoryBar.visible=!inLobby;
+ document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO NEW WORLD';
+ document.querySelector('#hud small').textContent=inLobby?'NEW VOXEL WORLD • EXPLORE':'CREATIVE BUILD MODE';
+ status.textContent=inLobby?'Welcome to your new block world.':'Creative build mode active.';
+ document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
+ document.querySelector('#crosshair').style.display=inLobby?'none':'block';
+});
+document.querySelector('#hud small').textContent='NEW VOXEL WORLD • EXPLORE';
+document.querySelector('#mcbar').style.display='none';
+document.querySelector('#crosshair').style.display='none';
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
 inventoryBar.position.set(0,-.16,-.92); inventoryBar.scale.setScalar(1.12);
 const inventorySlots=[];
