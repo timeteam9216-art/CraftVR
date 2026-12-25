@@ -51,7 +51,7 @@ canvas{display:block;touch-action:none}
 <button class="mcslot" data-slot="1" aria-label="Wood"><span class="mcblock" style="background:#8b5a35"></span></button>
 <button class="mcslot" data-slot="2" aria-label="Stone"><span class="mcblock" style="background:#929ba3"></span></button>
 </div>
-<div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: left trigger builds • right trigger breaks • A/X changes block • left stick moves</div>
+<div id="help">Desktop: click to place • right-click a block to remove • WASD to move<br>Quest: left trigger breaks • right trigger builds • right stick moves • left stick turns/looks</div>
 <script>
 window.addEventListener("error",e=>{const el=document.querySelector("#status");if(el)el.textContent="World error: "+(e.message||"JavaScript failed to load");});
 window.addEventListener("unhandledrejection",e=>{const el=document.querySelector("#status");if(el)el.textContent="World loading error: "+(e.reason?.message||String(e.reason));});
@@ -404,10 +404,12 @@ for(let i=0;i<2;i++){
  c.addEventListener('select',()=>{
   raycaster.setFromXRController(c);
   if(c.userData.handedness==='left'){
-   const slotHit=raycaster.intersectObjects(inventorySlots,false)[0];
-   if(slotHit) selectInventorySlot(slotHit.object); else placeAtHit(raycaster);
+   // Left trigger breaks the targeted block.
+   removeAtRay(raycaster);
+  }else if(c.userData.handedness==='right'){
+   // Right trigger builds on the targeted face.
+   placeAtHit(raycaster);
   }
-  else if(c.userData.handedness==='right') removeAtRay(raycaster);
  });
  controllers.push(c);
 }
@@ -429,8 +431,9 @@ function animate(){
   for(const source of session?.inputSources||[]){
    if(!source.gamepad)continue;
    const axes=source.gamepad.axes||[];
-   const stickX=axes.length>=4?(axes[2]||0):(axes[0]||0);
-   const stickY=axes.length>=4?(axes[3]||0):(axes[1]||0);
+   // Quest Touch controllers expose the thumbstick on axes 0 and 1; later axes may be the touchpad.
+   const stickX=axes[0]||0;
+   const stickY=axes[1]||0;
    const dead=.16;
    if(source.handedness==="right"&&(Math.abs(stickX)>dead||Math.abs(stickY)>dead)){
     const x=Math.abs(stickX)>dead?stickX:0,y=Math.abs(stickY)>dead?stickY:0;
@@ -470,7 +473,7 @@ document.querySelector('#vr').addEventListener('click',async()=>{
   if(!supported){status.textContent='This browser does not report immersive VR support.';return;}
   const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
   await renderer.xr.setSession(session);
-  status.textContent='VR connected. Left trigger builds; right trigger breaks. Your blocks save automatically.';
+  status.textContent='VR connected. Left trigger breaks; right trigger builds. Right stick moves; left stick turns and looks up/down.';
   session.addEventListener('end',()=>status.textContent='VR session ended. Your world is saved on this device.');
  }catch(err){status.textContent='VR could not start: '+err.message;}
 });
