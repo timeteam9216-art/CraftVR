@@ -105,20 +105,37 @@ function makePixelTexture(kind,face="side"){
  const seeded=(n)=>{let v=(n*9301+49297)%233280;return()=>{v=(v*9301+49297)%233280;return v/233280;};};
  const rand=seeded(kind.length*37+(face==="top"?9:face==="bottom"?17:3));
  if(kind==="grass"){
-  // Pixel colours sampled from the user's uploaded grass-block reference.
-  const palettes={
-   top:["#384b2c","#415632","#445c36","#4a5e3b","#4b633c","#4f6640","#546c45","#5d754d"],
-   left:["#442d1c","#4a3925","#593c26","#5d412b","#4e4c33","#61553b","#6d4f37","#86765f"],
-   right:["#322214","#392819","#3f2f20","#483021","#3e3726","#483f2a","#513a29","#645946"]
-  };
-  const rows={
-   top:["7750331274054713","3454515117737313","6311233355672117","0235351411252271","6262772770167133","3407155625321542","1574423123755640","5254416257233530","7676717565446530","6174266254343430","6656174564171130","2716413343166150","7513444546562670","1615145245276210","7671765371725230","1533532115130110"],
-   left:["4440626333632657","4405102266206217","4440663612262067","4410666666633767","4444035636663367","1001663661363217","4411203320737637","1101126203662605","4410027633053376","4400222063763066","4440267663762722","4404136622023163","4013333336613323","4106366237663662","4400223603736666","4033766636310766"],
-   right:["4406367363366336","4154113226631163","4406633730336330","4407663763763366","4440155633766326","0006663661376201","4401103320737635","4000217303663604","4441007632053366","4440133063762066","4441137663763635","4440507632031167","4411416336212237","4401336336636367","0410626326667367","4411033615466617"]
-  };
-  const key=face==="top"?"top":face==="right"?"right":"left";
-  const palette=palettes[key],pattern=rows[key];
-  for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(palette[parseInt(pattern[y][x],16)],x,y);
+  // Original pixel-art recreation of the classic Minecraft grass block:
+  // mottled green top, grassy fringe over dirt sides, and dirt underside.
+  const dirt=["#76502f","#805735","#875d38","#6d482b","#916640","#795331"];
+  const greens=["#5b963c","#609c40","#68a744","#70ae49","#55913a","#78b64e","#4f8735"];
+  if(face==="bottom"){
+   for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(dirt[Math.floor(rand()*dirt.length)],x,y);
+   for(let i=0;i<22;i++)fill("#9a7048",Math.floor(rand()*16),Math.floor(rand()*16));
+  }else if(face==="top"){
+   for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    let shade=greens[Math.floor(rand()*greens.length)];
+    if(rand()>.82)shade=greens[Math.floor(rand()*greens.length)];
+    fill(shade,x,y);
+   }
+   // Small, irregular clusters give the surface the familiar pixelated grass variation.
+   for(let i=0;i<28;i++){
+    const x=Math.floor(rand()*15),y=Math.floor(rand()*15);
+    fill(greens[Math.floor(rand()*greens.length)],x,y,1+Math.floor(rand()*2),1+Math.floor(rand()*2));
+   }
+  }else{
+   for(let y=0;y<16;y++)for(let x=0;x<16;x++)fill(dirt[Math.floor(rand()*dirt.length)],x,y);
+   // Green turf cap with a jagged one-pixel fringe along the dirt.
+   for(let y=0;y<3;y++)for(let x=0;x<16;x++)fill(greens[Math.floor(rand()*greens.length)],x,y);
+   for(let x=0;x<16;x++){
+    const fringe=2+Math.floor(rand()*3);
+    for(let y=3;y<fringe;y++)fill(greens[Math.floor(rand()*greens.length)],x,y);
+   }
+   for(let i=0;i<18;i++){
+    const x=Math.floor(rand()*16),y=5+Math.floor(rand()*11);
+    fill(dirt[Math.floor(rand()*dirt.length)],x,y);
+   }
+  }
  }else if(kind==="dirt"){
   const p=["#684326","#75502e","#805a35","#8c633b","#5c3c25","#986d42"];
   fill("#79502f",0,0,16,16);for(let y=0;y<16;y+=2)for(let x=0;x<16;x+=2)if(rand()>.16)fill(p[Math.floor(rand()*p.length)],x,y,2,2);
