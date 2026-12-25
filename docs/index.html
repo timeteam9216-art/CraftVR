@@ -212,7 +212,7 @@ function tree(x,z){
  for(let y=1;y<4;y++) addBlock(x,y,z,blockMats.wood);
  for(let dx=-1;dx<=1;dx++) for(let dz=-1;dz<=1;dz++) for(let y=3;y<=4;y++) if(Math.abs(dx)+Math.abs(dz)<3)addBlock(x+dx,y,z+dz,0x347e3c);
 }
-// Completely new CraftVR world: voxel plains, a starter cabin, oak trees and a river.
+// New superflat creative world: one perfectly level grass surface with dirt and stone underneath.
 const lobby=new THREE.Group();scene.add(lobby);
 ground.visible=false;grid.visible=false;
 function voxel(x,y,z,color,material=null){
@@ -222,59 +222,12 @@ function voxel(x,y,z,color,material=null){
 const grassFaces=materialsForBlock(0x66a84f);
 const dirtFaces=materialsForBlock(0x8b5a35);
 const stoneFaces=materialsForBlock(0x929ba3);
-const oakFaces=[new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","top"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","top"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1}),new THREE.MeshStandardMaterial({map:makePixelTexture("oak_planks","side"),roughness:1})];
-const leafMat=new THREE.MeshStandardMaterial({map:makePixelTexture("grass","top"),color:0x76ad45,roughness:1});
-const waterMat=new THREE.MeshStandardMaterial({color:0x368fc4,roughness:.35,metalness:.05});
-const flowerMats=[0xe45b5b,0xf1d44d,0xd58be8,0xffffff].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
-function layer(x,y,z,w,d,color,mat){for(let ix=0;ix<w;ix++)for(let iz=0;iz<d;iz++)voxel(x+ix,y,z+iz,color,mat);}
-function tree(x,z,size=1){
- for(let y=0;y<4*size;y++)voxel(x,Math.floor(y),z,0x8b5a35,oakFaces);
- for(let dy=0;dy<3;dy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){
-  if(Math.abs(dx)+Math.abs(dz)<4 && !(dy===0&&Math.abs(dx)+Math.abs(dz)>2))voxel(x+dx,3+dy,z+dz,0x347e3c,leafMat);
- }
- voxel(x,6,z,0x347e3c,leafMat);
-}
-// Broad block-built grassland with visible dirt layers around the edges.
-for(let x=-11;x<=11;x++)for(let z=-13;z<=13;z++){
- voxel(x,-1,z,0x8b5a35,dirtFaces);
+// A wide, level 31-by-31 block world. No hills, trees, buildings, water, or decorations.
+for(let x=-15;x<=15;x++)for(let z=-15;z<=15;z++){
  voxel(x,0,z,0x66a84f,grassFaces);
- if(Math.abs(x)>8||Math.abs(z)>10)voxel(x,-2,z,0x8b5a35,dirtFaces);
+ voxel(x,-1,z,0x8b5a35,dirtFaces);
+ voxel(x,-2,z,0x929ba3,stoneFaces);
 }
-// Gentle blocky hills at the far edges.
-for(let i=0;i<9;i++){
- const x=-10+i*2,z=-12-(i%3);
- for(let y=1;y<=2+(i%3);y++)for(let dx=0;dx<2;dx++)voxel(x+dx,y,z,0x66a84f,grassFaces);
-}
-// Winding stone path from spawn to the little cabin.
-for(let i=0;i<12;i++){
- const z=9-i*1.35,x=Math.round(Math.sin(i*.38)*2);
- voxel(x,-.38,z,0x929ba3,stoneFaces);
- if(i%2===0)voxel(x+1,-.38,z,0x929ba3,stoneFaces);
-}
-// A small oak-plank starter cabin, with a square stepped roof.
-for(let x=-3;x<=1;x++)for(let z=-7;z<=-3;z++)voxel(x,1,z,0x8b5a35,oakFaces);
-for(let y=1;y<=3;y++)for(let x=-3;x<=1;x++)for(let z of [-7,-3])voxel(x,y,z,0x8b5a35,oakFaces);
-for(let y=1;y<=3;y++)for(let z=-6;z<=-4;z++)for(let x of [-3,1])voxel(x,y,z,0x8b5a35,oakFaces);
-for(let x=-2;x<=0;x++)for(let z=-6;z<=-4;z++)voxel(x,2,z,0x8b5a35,oakFaces);
-for(let y=0;y<4;y++)voxel(-1,y,-3,0x8b5a35,oakFaces);
-for(let step=0;step<3;step++){
- const width=7-step*2;
- for(let x=-3+step;x<=1-step;x++)for(let z=-7+step;z<=-3-step;z++)voxel(x,4+step,z,0x8b5a35,oakFaces);
-}
-// Windows and a dark doorway on the front wall.
-const glassMat=new THREE.MeshStandardMaterial({color:0x79c9e8,transparent:true,opacity:.78,roughness:.2});
-voxel(-2,2,-3,0x4f9fd1,glassMat);voxel(0,2,-3,0x4f9fd1,glassMat);
-const doorMat=new THREE.MeshStandardMaterial({color:0x50331f,roughness:1});
-voxel(-1,1,-2.98,0x8b5a35,doorMat);voxel(-1,2,-2.98,0x8b5a35,doorMat);
-// Oak trees and flower patches around the new spawn.
-tree(-7,-5);tree(6,-7);tree(-8,6);tree(8,5);tree(5,1);
-for(let i=0;i<34;i++){
- const x=Math.floor(Math.sin(i*12.31)*9),z=Math.floor(Math.cos(i*8.17)*10);
- if(Math.abs(x)>3||z>0)voxel(x,1,z,0xe6a8c8,flowerMats[i%flowerMats.length]);
-}
-// A small square river pool along the right side.
-for(let x=7;x<=10;x++)for(let z=-3;z<=3;z++)voxel(x,.04,z,0x4f9fd1,waterMat);
-// Square clouds and square sun: no smooth fantasy shapes.
 const cloudMat=new THREE.MeshBasicMaterial({color:0xf4f6f2});
 function cloud(x,y,z){for(const [dx,dy,dz,sx,sy,sz] of [[0,0,0,4,1,2],[2,.4,0,3,1,2],[-2,.3,0,2,1,2]]){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),cloudMat);m.position.set(x+dx,y+dy,z+dz);lobby.add(m);}}
 cloud(-12,12,-15);cloud(3,14,-19);cloud(15,11,-11);
@@ -285,12 +238,12 @@ document.querySelector('#worldToggle').addEventListener('click',()=>{
  inLobby=!inLobby;lobby.visible=inLobby;blocks.forEach(block=>block.visible=!inLobby);
  ground.visible=!inLobby;grid.visible=!inLobby;inventoryBar.visible=!inLobby;
  document.querySelector('#worldToggle').textContent=inLobby?'ENTER BLOCK WORLD':'RETURN TO NEW WORLD';
- document.querySelector('#hud small').textContent=inLobby?'NEW VOXEL WORLD • EXPLORE':'CREATIVE BUILD MODE';
- status.textContent=inLobby?'Welcome to your new block world.':'Creative build mode active.';
+ document.querySelector('#hud small').textContent=inLobby?'FLAT CREATIVE WORLD':'CREATIVE BUILD MODE';
+ status.textContent=inLobby?'Welcome to your flat creative world.':'Creative build mode active.';
  document.querySelector('#mcbar').style.display=inLobby?'none':'flex';
  document.querySelector('#crosshair').style.display=inLobby?'none':'block';
 });
-document.querySelector('#hud small').textContent='NEW VOXEL WORLD • EXPLORE';
+document.querySelector('#hud small').textContent='FLAT CREATIVE WORLD';
 document.querySelector('#mcbar').style.display='none';
 document.querySelector('#crosshair').style.display='none';
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
