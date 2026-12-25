@@ -355,9 +355,37 @@ for(const [tx,tz,scale] of [[-17,-15,.8],[17,-16,.8],[-19,3,.85],[19,8,.85],[-24
 lobbyBox(0,2,-24,3,.8,1,0x929ba3,lobbyStone);
 lobbyBox(0,4,-24,.8,4,.8,0x929ba3,lobbyStone);
 lobbyBox(0,6.2,-24,1.8,.8,.8,0x929ba3,lobbyStone);
+// CraftVR identity pass: a cleaner spawn entrance and a subtle new block accent.
+// Keep the familiar island, pavilion, trees and core block textures intact.
+const craftTrim=new THREE.MeshStandardMaterial({color:0x347d70,roughness:.82});
+const craftGlow=new THREE.MeshStandardMaterial({color:0x55d6c5,emissive:0x168f83,emissiveIntensity:.7,roughness:.45});
+// A compact teal-and-stone gateway frames the spawn without changing the layout.
+for(const side of [-1,1]){
+ lobbyBox(side*6.8,1.45,10.2,.75,3.1,.75,0x929ba3,lobbyStone);
+ lobbyBox(side*6.8,1.55,9.78,.82,.24,.12,0x347d70,craftTrim);
+ lobbyBox(side*6.8,2.75,10.2,.9,.22,.9,0x347d70,craftTrim);
+ lobbyBox(side*6.8,3.35,10.2,.34,.85,.34,0x55d6c5,craftGlow);
+}
+lobbyBox(0,3.05,10.2,14.2,.42,.72,0x929ba3,lobbyStone);
+lobbyBox(0,3.31,10.2,11.8,.12,.76,0x347d70,craftTrim);
+// A short, tidy stepping-stone route guides players from spawn toward the pavilion.
+for(let i=0;i<7;i++){
+ const z=8.2-i*1.35;
+ lobbyBox(0,-.005,z,2.15,.12,.82,0x929ba3,lobbyStone);
+ lobbyBox(-1.35,-.005,z,.38,.12,.82,0x347d70,craftTrim);
+ lobbyBox(1.35,-.005,z,.38,.12,.82,0x347d70,craftTrim);
+}
+// Small water feature off the main path adds a landmark but leaves the spawn open.
+lobbyBox(-8,.02,-7,4.2,.22,4.2,0x929ba3,lobbyStone);
+lobbyBox(-8,.16,-7,3.7,.12,3.7,0x347d70,craftTrim);
+const craftPool=new THREE.Mesh(new THREE.BoxGeometry(3.35,.08,3.35),lobbyWater);
+craftPool.position.set(-8,.25,-7);craftPool.receiveShadow=true;lobby.add(craftPool);
+lobbyBox(-8,.62,-7,.72,.72,.72,0x929ba3,lobbyStone);
+lobbyBox(-8,1.08,-7,.38,.22,.38,0x55d6c5,craftGlow);
+const poolLight=new THREE.PointLight(0x4bcfc5,.65,5);poolLight.position.set(-8,1.2,-7);lobby.add(poolLight);
 const welcomeCanvas=document.createElement('canvas');welcomeCanvas.width=512;welcomeCanvas.height=128;
 const welcomeCtx=welcomeCanvas.getContext('2d');welcomeCtx.fillStyle='#49301f';welcomeCtx.fillRect(0,0,512,128);welcomeCtx.strokeStyle='#d4a45f';welcomeCtx.lineWidth=8;welcomeCtx.strokeRect(5,5,502,118);
-welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.textAlign='center';welcomeCtx.fillText('CRAFTVR SPAWN',256,80);
+welcomeCtx.fillStyle='#fff2c6';welcomeCtx.font='bold 48px monospace';welcomeCtx.textAlign='center';welcomeCtx.fillText('CRAFTVR • CREATE • EXPLORE',256,80);
 const welcomeTex=new THREE.CanvasTexture(welcomeCanvas);welcomeTex.magFilter=THREE.NearestFilter;
 const welcomeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:welcomeTex}));welcomeSign.position.set(0,2.65,-2.45);lobby.add(welcomeSign);
 const inventoryBar=new THREE.Group(); camera.add(inventoryBar); inventoryBar.visible=false;
