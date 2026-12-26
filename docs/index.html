@@ -348,8 +348,9 @@ function addEarth(radius,position,seed,tilt){
  return globe;
 }
 // One larger Earth above/right and a second smaller Earth below/left, like the reference.
-addEarth(4.2,[5.2,11.2,-17],7,-.18);
-addEarth(2.9,[-4.8,6.6,-13.5],19,.12);
+// Keep both planets low enough to be visible from the normal headset eye line.
+addEarth(3.2,[3.0,5.2,-13],7,-.18);
+addEarth(2.3,[-3.0,4.0,-12],19,.12);
 
 // Tiny square stars around the two worlds.
 const starMaterial=new THREE.MeshBasicMaterial({color:0xe5f1ff});
