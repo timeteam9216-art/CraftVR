@@ -328,13 +328,13 @@ function addEarth(radius,position,seed,tilt){
   new THREE.MeshStandardMaterial({map:makeEarthTexture(seed),roughness:1,metalness:0})
  );
  globe.position.set(...position);globe.rotation.z=tilt;globe.rotation.y=seed*.17;
- lobby.add(globe);
+ camera.add(globe);
  // Thin blue atmospheric rim.
  const halo=new THREE.Mesh(
   new THREE.SphereGeometry(radius*1.025,48,24),
   new THREE.MeshBasicMaterial({color:0x4caeff,transparent:true,opacity:.12,side:THREE.BackSide})
  );
- halo.position.copy(globe.position);lobby.add(halo);
+ halo.position.copy(globe.position);camera.add(halo);
  // Blocky cloud clusters floating just off the planet surface.
  const cloudMaterial=new THREE.MeshStandardMaterial({color:0xf1f5f2,roughness:1});
  const cloudClusters=seed===7?[
@@ -343,14 +343,14 @@ function addEarth(radius,position,seed,tilt){
  for(const [cx,cy,cz] of cloudClusters){
   const cloud=new THREE.Mesh(new THREE.BoxGeometry(radius*.28,radius*.09,radius*.16),cloudMaterial);
   cloud.position.set(position[0]+cx*radius,position[1]+cy*radius,position[2]+cz*radius);
-  cloud.lookAt(globe.position);lobby.add(cloud);
+  cloud.lookAt(globe.position);camera.add(cloud);
  }
  return globe;
 }
 // One larger Earth above/right and a second smaller Earth below/left, like the reference.
 // Keep both planets low enough to be visible from the normal headset eye line.
-addEarth(3.2,[3.0,5.2,-13],7,-.18);
-addEarth(2.3,[-3.0,4.0,-12],19,.12);
+addEarth(1.75,[-1.65,0.35,-8],7,-.18);
+addEarth(1.35,[1.55,-0.25,-8.3],19,.12);
 
 // Tiny square stars around the two worlds.
 const starMaterial=new THREE.MeshBasicMaterial({color:0xe5f1ff});
