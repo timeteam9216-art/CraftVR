@@ -264,7 +264,100 @@ function makeFlatLayer(y,material){
 // The top of the grass blocks sits exactly at y=0, matching the local-floor tracking origin.
 makeFlatLayer(-0.5,grassFaces);
 makeFlatLayer(-1.5,dirtFaces);
+
 makeFlatLayer(-2.5,stoneFaces);
+
+// Two Minecraft-style Earths floating together in the sky, inspired by the reference image.
+// The playing surface stays completely flat and empty; these are distant sky objects.
+function makeEarthTexture(seed){
+ const canvas=document.createElement("canvas");canvas.width=256;canvas.height=128;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="#14539a";ctx.fillRect(0,0,256,128);
+ // Ocean pixel variation.
+ let n=seed;
+ const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};
+ const ocean=["#0b3977","#10488a","#1b5ca5","#236bb3","#0e4386"];
+ for(let i=0;i<900;i++){
+  ctx.fillStyle=ocean[Math.floor(rand()*ocean.length)];
+  const x=Math.floor(rand()*256/2)*2,y=Math.floor(rand()*128/2)*2;
+  ctx.fillRect(x,y,2,2);
+ }
+ // Continents: stepped pixel silhouettes with varied biome patches.
+ function continent(cx,cy,rx,ry,base){
+  const mask=[];
+  for(let y=-ry;y<=ry;y+=2)for(let x=-rx;x<=rx;x+=2){
+   const wobble=1+(rand()-.5)*.28;
+   if((x*x/(rx*rx)+y*y/(ry*ry))<wobble)mask.push([cx+x,cy+y]);
+  }
+  for(const [x,y] of mask){
+   let color=base;
+   const r=rand();
+   if(r>.82)color="#2d713c";
+   else if(r>.68)color="#477f42";
+   else if(r>.57)color="#8b9a51";
+   else if(r>.49)color="#c1b17b";
+   else if(r>.44)color="#d7d2c2";
+   ctx.fillStyle=color;ctx.fillRect(x,y,2,2);
+   if(rand()>.91){ctx.fillStyle="#e7d6df";ctx.fillRect(x,y,2,2);}
+  }
+ }
+ if(seed===7){
+  continent(58,35,35,23,"#4d9347");continent(100,76,25,17,"#b49b66");
+  continent(155,39,35,25,"#39834a");continent(190,88,24,19,"#5c9147");
+  continent(224,24,15,13,"#a58c61");
+ }else{
+  continent(40,73,28,20,"#c2ad7b");continent(94,36,30,22,"#438b4c");
+  continent(151,76,34,24,"#4b8e4c");continent(210,43,29,22,"#b39d6d");
+  continent(235,101,17,12,"#47834b");
+ }
+ // Bright polar ice caps.
+ ctx.fillStyle="#d8e8ed";ctx.fillRect(0,0,256,5);ctx.fillRect(0,123,256,5);
+ // Pixel clouds scattered over oceans and land.
+ for(let i=0;i<34;i++){
+  const x=Math.floor(rand()*124)*2,y=8+Math.floor(rand()*55)*2;
+  ctx.fillStyle=rand()>.35?"#f1f3ee":"#b9d0dc";
+  ctx.fillRect(x,y,4+Math.floor(rand()*5)*2,2);
+ }
+ const tex=new THREE.CanvasTexture(canvas);
+ tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;
+ return tex;
+}
+function addEarth(radius,position,seed,tilt){
+ const globe=new THREE.Mesh(
+  new THREE.SphereGeometry(radius,64,32),
+  new THREE.MeshStandardMaterial({map:makeEarthTexture(seed),roughness:1,metalness:0})
+ );
+ globe.position.set(...position);globe.rotation.z=tilt;globe.rotation.y=seed*.17;
+ lobby.add(globe);
+ // Thin blue atmospheric rim.
+ const halo=new THREE.Mesh(
+  new THREE.SphereGeometry(radius*1.025,48,24),
+  new THREE.MeshBasicMaterial({color:0x4caeff,transparent:true,opacity:.12,side:THREE.BackSide})
+ );
+ halo.position.copy(globe.position);lobby.add(halo);
+ // Blocky cloud clusters floating just off the planet surface.
+ const cloudMaterial=new THREE.MeshStandardMaterial({color:0xf1f5f2,roughness:1});
+ const cloudClusters=seed===7?[
+  [0,1.15,1.0],[1.4,.4,.4],[-1.2,-.9,.6],[-.2,1.5,-.5]
+ ]:[[.2,1.1,1.1],[-1.1,.4,.7],[1.1,-.8,.5]];
+ for(const [cx,cy,cz] of cloudClusters){
+  const cloud=new THREE.Mesh(new THREE.BoxGeometry(radius*.28,radius*.09,radius*.16),cloudMaterial);
+  cloud.position.set(position[0]+cx*radius,position[1]+cy*radius,position[2]+cz*radius);
+  cloud.lookAt(globe.position);lobby.add(cloud);
+ }
+ return globe;
+}
+// One larger Earth above/right and a second smaller Earth below/left, like the reference.
+addEarth(4.2,[5.2,11.2,-17],7,-.18);
+addEarth(2.9,[-4.8,6.6,-13.5],19,.12);
+
+// Tiny square stars around the two worlds.
+const starMaterial=new THREE.MeshBasicMaterial({color:0xe5f1ff});
+for(let i=0;i<85;i++){
+ const star=new THREE.Mesh(new THREE.BoxGeometry(.045,.045,.045),starMaterial);
+ star.position.set((Math.random()-.5)*34,4+Math.random()*17,-22-Math.random()*8);
+ lobby.add(star);
+}
 // Clean QuestCraft-inspired superflat spawn: keep only the grass, dirt and stone world,
  // plus the block-shaped sky details. All village buildings, paths, farms and NPCs are removed.
 
