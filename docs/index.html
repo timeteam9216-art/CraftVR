@@ -322,13 +322,14 @@ function makeEarthTexture(seed){
  tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;
  return tex;
 }
+const spinningEarths=[];
 function addEarth(radius,position,seed,tilt){
  const globe=new THREE.Mesh(
   new THREE.SphereGeometry(radius,64,32),
   new THREE.MeshStandardMaterial({map:makeEarthTexture(seed),roughness:1,metalness:0})
  );
  globe.position.set(...position);globe.rotation.z=tilt;globe.rotation.y=seed*.17;
- camera.add(globe);
+ camera.add(globe);spinningEarths.push(globe);
  // Thin blue atmospheric rim.
  const halo=new THREE.Mesh(
   new THREE.SphereGeometry(radius*1.025,48,24),
@@ -342,8 +343,8 @@ function addEarth(radius,position,seed,tilt){
  ]:[[.2,1.1,1.1],[-1.1,.4,.7],[1.1,-.8,.5]];
  for(const [cx,cy,cz] of cloudClusters){
   const cloud=new THREE.Mesh(new THREE.BoxGeometry(radius*.28,radius*.09,radius*.16),cloudMaterial);
-  cloud.position.set(position[0]+cx*radius,position[1]+cy*radius,position[2]+cz*radius);
-  cloud.lookAt(globe.position);camera.add(cloud);
+  cloud.position.set(cx*radius,cy*radius,cz*radius);
+  cloud.lookAt(new THREE.Vector3(0,0,0));globe.add(cloud);
  }
  return globe;
 }
@@ -440,6 +441,8 @@ for(let i=0;i<2;i++){
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function animate(){
  const delta=Math.min(renderer.getDelta?.()||.016,.05);
+ // Slowly rotate both Minecraft Earths and their surface clouds.
+ for(const earth of spinningEarths)earth.rotation.y+=delta*0.16;
  for(const source of renderer.xr.getSession()?.inputSources||[]){if(!source.gamepad)continue;const buttons=source.gamepad.buttons;const prev=previousButtons.get(source)||[];const pressed=buttons[4]?.pressed||false;if(pressed&&!prev[4])cycleColor(source.handedness==="left"?-1:1);previousButtons.set(source,buttons.map(b=>b.pressed));}
  const moveForward=new THREE.Vector3();camera.getWorldDirection(moveForward);moveForward.y=0;moveForward.normalize();
  // Positive X must move to the player's right (not left).
